@@ -1,0 +1,45 @@
+// src/app/contact/page.tsx
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import ContactForm from '@/components/ContactForm';
+import Navbar from '@/components/Navbar';
+
+const CONTACT_EMAIL = 'contact@xkmedia.be';
+
+export const metadata: Metadata = {
+    title: 'Contact',
+};
+
+export default function ContactPage() {
+    return (
+        <div className="min-h-screen bg-neutral-950 text-neutral-100">
+            <Navbar />
+
+            <main className="max-w-3xl mx-auto px-6 py-16">
+                <h1 className="text-3xl font-bold text-white mb-4">Contact</h1>
+                <p className="text-neutral-400 mb-8">
+                    Heb je een vraag over een shoot of wil je samenwerken? Stuur gerust een bericht!
+                </p>
+
+                <ContactForm email={CONTACT_EMAIL} />
+
+                <p className="mt-6 text-sm text-neutral-400">
+                    Liever rechtstreeks mailen?{' '}
+                    <a href={`mailto:${CONTACT_EMAIL}`} className="text-white underline underline-offset-4">
+                        {CONTACT_EMAIL}
+                    </a>
+                </p>
+
+                {/* Hoe de link werkt: Terug naar home */}
+                <div className="mt-8">
+                    <Link
+                        href="/"
+                        className="text-sm text-neutral-400 hover:text-white transition-colors underline underline-offset-4"
+                    >
+                        &larr; Terug naar het portfolio
+                    </Link>
+                </div>
+            </main>
+        </div>
+    );
+}
