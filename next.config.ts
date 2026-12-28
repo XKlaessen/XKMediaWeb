@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+    experimental: {
+        // De bouwcache bewaart ook omgevingsvariabelen, dus de geheime R2-sleutels.
+        // Netlify weigert de site dan terecht te publiceren.
+        turbopackFileSystemCacheForBuild: false,
+    },
     images: {
         remotePatterns: [
             {
