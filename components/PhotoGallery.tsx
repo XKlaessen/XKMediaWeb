@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import FavoriteButton from '@/components/FavoriteButton';
+import { supabaseForAlbumKey } from '@/lib/supabase';
 
 export interface GalleryPhoto {
     id: string;
@@ -14,6 +16,7 @@ export interface GalleryPhoto {
 interface PhotoGalleryProps {
     title: string;
     photos: GalleryPhoto[];
+    favorites?: { albumKey: string; photoIds: string[] }; // Alleen bij privéalbums
 }
 
 const SWIPE_DISTANCE = 50;
@@ -21,11 +24,49 @@ const SWIPE_DISTANCE = 50;
 const controlClass =
     'rounded-full bg-neutral-900/80 border border-neutral-700 text-white hover:bg-neutral-800 transition-colors';
 
-export default function PhotoGallery({ title, photos }: PhotoGalleryProps) {
+// Bewaart één keuze. Geeft false als dat niet lukt.
+async function saveFavorite(client: ReturnType<typeof supabaseForAlbumKey>, photoId: string, favorite: boolean) {
+    if (favorite) {
+        const { error } = await client.from('photo_favorites').insert({ photo_id: photoId });
+        // 23505: iemand anders met dezelfde link koos deze foto al
+        return !error || error.code === '23505';
+    }
+
+    const { data, error } = await client
+        .from('photo_favorites')
+        .delete()
+        .eq('photo_id', photoId)
+        .select('photo_id');
+    if (error) return false;
+    if (data.length > 0) return true;
+
+    // Niets verwijderd geeft geen fout. Dat is goed als iemand anders de favoriet al weghaalde,
+    // maar niet als de klantenlink intussen niet meer werkt.
+    const { data: photo } = await client
+        .from('photos')
+        .select('id, albums!inner(id)')
+        .eq('id', photoId)
+        .eq('albums.is_public', false)
+        .maybeSingle();
+    return photo !== null;
+}
+
+export default function PhotoGallery({ title, photos: allPhotos, favorites }: PhotoGalleryProps) {
+    const [favoriteIds, setFavoriteIds] = useState(() => new Set(favorites?.photoIds));
+    // De foto's die favoriet waren toen het filter aanging; null = alles tonen. Wie een favoriet
+    // weghaalt, houdt de foto in beeld, zodat er niets verspringt en je je kunt bedenken.
+    const [filter, setFilter] = useState<Set<string> | null>(null);
+    const [message, setMessage] = useState('');
+    // Laatste keuze per foto waarvan het opslaan nog loopt
+    const pending = useRef(new Map<string, boolean>());
     const [current, setCurrent] = useState<number | null>(null);
     const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
     const dialog = useRef<HTMLDialogElement>(null);
     const touchStart = useRef<{ x: number; y: number } | null>(null);
+    // Het nummer hoort bij het hele album en blijft dus gelijk als het filter aanstaat
+    const numbered = allPhotos.map((item, index) => ({ ...item, number: index + 1 }));
+    const photos = filter ? numbered.filter((item) => filter.has(item.id)) : numbered;
+    const favoriteCount = allPhotos.filter((item) => favoriteIds.has(item.id)).length;
     const isOpen = current !== null;
     const photo = isOpen ? photos[current] : null;
 
@@ -39,6 +80,42 @@ export default function PhotoGallery({ title, photos }: PhotoGalleryProps) {
             document.body.style.overflow = overflow;
         };
     }, [isOpen]);
+
+    const markFavorite = (id: string, favorite: boolean) =>
+        setFavoriteIds((ids) => {
+            const next = new Set(ids);
+            if (favorite) next.add(id);
+            else next.delete(id);
+            return next;
+        });
+
+    // Toont de keuze meteen. Per foto loopt er één verzoek tegelijk; wie snel klikt, past alleen
+    // de laatste keuze aan, zodat scherm en database altijd op hetzelfde uitkomen.
+    const toggleFavorite = async ({ id, number }: { id: string; number: number }) => {
+        if (!favorites) return;
+        const favorite = !favoriteIds.has(id);
+        setMessage('');
+        markFavorite(id, favorite);
+
+        const isSaving = pending.current.has(id);
+        pending.current.set(id, favorite);
+        if (isSaving) return;
+
+        const client = supabaseForAlbumKey(favorites.albumKey);
+        let saved = !favorite;
+        while (pending.current.get(id) !== saved) {
+            const wanted = !saved;
+            if (!(await saveFavorite(client, id, wanted))) {
+                if (pending.current.get(id) !== saved) {
+                    markFavorite(id, saved);
+                    setMessage(`De favoriet voor foto ${number} is niet opgeslagen. Probeer het opnieuw.`);
+                }
+                break;
+            }
+            saved = wanted;
+        }
+        pending.current.delete(id);
+    };
 
     const show = (index: number) => {
         setState('loading');
@@ -72,13 +149,27 @@ export default function PhotoGallery({ title, photos }: PhotoGalleryProps) {
 
     return (
         <>
+            {favorites && (
+                <div className="mb-6 flex justify-center">
+                    <button
+                        type="button"
+                        aria-pressed={filter !== null}
+                        disabled={!filter && favoriteCount === 0}
+                        onClick={() => setFilter(filter ? null : new Set(favoriteIds))}
+                        className={`${controlClass} px-4 py-2 text-sm aria-pressed:bg-neutral-700 disabled:opacity-50`}
+                    >
+                        Alleen favorieten ({favoriteCount})
+                    </button>
+                </div>
+            )}
+
             <ul className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {photos.map((item, index) => (
-                    <li key={item.id}>
+                    <li key={item.id} className="relative">
                         <button
                             type="button"
                             onClick={() => show(index)}
-                            aria-label={`Bekijk foto ${index + 1} van ${photos.length} op volledig scherm`}
+                            aria-label={`Bekijk foto ${item.number} van ${allPhotos.length} op volledig scherm`}
                             className="group relative block w-full aspect-square rounded-xl overflow-hidden bg-neutral-900 border border-neutral-800 shadow-lg cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
                         >
                             <Image
@@ -90,38 +181,73 @@ export default function PhotoGallery({ title, photos }: PhotoGalleryProps) {
                                 className="object-cover group-hover:scale-105 transition-transform duration-300"
                             />
                         </button>
+                        {favorites && (
+                            <FavoriteButton
+                                number={item.number}
+                                active={favoriteIds.has(item.id)}
+                                onToggle={() => toggleFavorite(item)}
+                                className={`${controlClass} absolute right-3 top-3 w-11 h-11 text-xl`}
+                            />
+                        )}
                     </li>
                 ))}
             </ul>
 
+            {/* Vast in beeld, want de klant kan ver naar beneden zijn gescrold */}
+            {favorites && (
+                <div role="status" className="fixed inset-x-4 bottom-4 z-10 flex justify-center pointer-events-none">
+                    {!isOpen && message && (
+                        <p className="rounded bg-neutral-900 border border-neutral-700 px-4 py-2 text-sm">{message}</p>
+                    )}
+                </div>
+            )}
+
             {photo && current !== null && (
                 <dialog
                     ref={dialog}
-                    aria-label={`${title}, foto ${current + 1} van ${photos.length}`}
+                    aria-label={`${title}, foto ${photo.number} van ${allPhotos.length}`}
                     onClose={() => setCurrent(null)}
                     onKeyDown={handleKeyDown}
                     className="fixed inset-0 m-0 w-screen h-dvh max-w-none max-h-none bg-black text-white"
                 >
                     <div className="flex flex-col h-full">
                         <div className="flex items-center justify-between gap-4 p-4">
-                            <p className="text-sm text-neutral-300">
-                                {current + 1} / {photos.length}
+                            <p className="shrink-0 text-sm text-neutral-300">
+                                {photo.number} / {allPhotos.length}
                             </p>
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-wrap items-center justify-end gap-2">
                                 {photo.downloadHref && (
                                     <a href={photo.downloadHref} className={`${controlClass} px-4 py-2 text-sm`}>
                                         Download origineel
                                     </a>
                                 )}
+                                {favorites && (
+                                    <FavoriteButton
+                                        number={photo.number}
+                                        active={favoriteIds.has(photo.id)}
+                                        onToggle={() => toggleFavorite(photo)}
+                                        className={`${controlClass} px-4 py-2 text-sm`}
+                                    >
+                                        {' '}
+                                        Favoriet
+                                    </FavoriteButton>
+                                )}
                                 <button
                                     type="button"
-                                    onClick={() => setCurrent(null)}
+                                    onClick={() => dialog.current?.close()} // Geeft de focus terug aan de foto
                                     className={`${controlClass} px-4 py-2 text-sm`}
                                 >
                                     Sluiten
                                 </button>
                             </div>
                         </div>
+
+                        {/* Een melding buiten het venster is niet te zien of te horen zolang het open is */}
+                        {favorites && (
+                            <p role="status" className="px-4 text-center text-sm text-neutral-300">
+                                {message}
+                            </p>
+                        )}
 
                         <div
                             className="relative flex-1 min-h-0"
@@ -139,7 +265,7 @@ export default function PhotoGallery({ title, photos }: PhotoGalleryProps) {
                                 key={photo.id}
                                 src={photo.src}
                                 unoptimized={photo.resized}
-                                alt={`${title}, foto ${current + 1}`}
+                                alt={`${title}, foto ${photo.number}`}
                                 fill
                                 sizes="100vw"
                                 loading="eager"

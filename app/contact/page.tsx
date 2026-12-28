@@ -1,16 +1,19 @@
 // src/app/contact/page.tsx
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { connection } from 'next/server';
 import ContactForm from '@/components/ContactForm';
 import Navbar from '@/components/Navbar';
-
-const CONTACT_EMAIL = 'contact@xkmedia.be';
+import { CONTACT_EMAIL, canSendEmail } from '@/lib/email';
 
 export const metadata: Metadata = {
     title: 'Contact',
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+    // Per bezoek bekijken of e-mail is ingesteld, niet eenmalig tijdens het bouwen
+    await connection();
+
     return (
         <div className="min-h-screen bg-neutral-950 text-neutral-100">
             <Navbar />
@@ -21,7 +24,7 @@ export default function ContactPage() {
                     Heb je een vraag over een shoot of wil je samenwerken? Stuur gerust een bericht!
                 </p>
 
-                <ContactForm email={CONTACT_EMAIL} />
+                <ContactForm email={CONTACT_EMAIL} canSend={canSendEmail()} />
 
                 <p className="mt-6 text-sm text-neutral-400">
                     Liever rechtstreeks mailen?{' '}

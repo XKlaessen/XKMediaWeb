@@ -4,6 +4,11 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
+import CopyLinkButton from '@/components/admin/CopyLinkButton';
+import CoverButton from '@/components/admin/CoverButton';
+import ExpirySetting from '@/components/admin/ExpirySetting';
+import FavoriteList from '@/components/admin/FavoriteList';
+import PhotoOrder from '@/components/admin/PhotoOrder';
 import ConfirmButton from '@/components/ConfirmButton';
 import PhotoUpload from '@/components/PhotoUpload';
 import { deleteAlbum, deletePhotos, isPublicFile } from '@/lib/photos';
@@ -16,6 +21,7 @@ interface Album {
     slug: string;
     access_key: string;
     is_public: boolean;
+    expires_at: string | null;
 }
 
 interface Photo {
@@ -24,28 +30,37 @@ interface Photo {
     storage_key: string | null;
     thumb: string | null; // null als het bestand ontbreekt
     resized: boolean;
+    is_cover: boolean;
+    favorite: boolean;
 }
 
 async function loadAlbum(id: string): Promise<{ album: Album; photos: Photo[] } | null> {
-    const [{ data: album }, { data: rows }, links] = await Promise.all([
-        supabase.from('albums').select('id, title, slug, access_key, is_public').eq('id', id).maybeSingle(),
+    const [{ data: album }, { data: rows }, { data: favorites }, links] = await Promise.all([
+        supabase.from('albums').select('id, title, slug, access_key, is_public, expires_at').eq('id', id).maybeSingle(),
         supabase
             .from('photos')
-            .select('id, image_url, storage_key')
+            .select('id, image_url, storage_key, is_cover')
             .eq('album_id', id)
+            .order('position', { ascending: true, nullsFirst: true })
             .order('created_at', { ascending: false }),
+        supabase.from('photo_favorites').select('photo_id, photos!inner(album_id)').eq('photos.album_id', id),
         fetch(`/admin/files?album=${id}`)
             .then((response) => (response.ok ? response.json() : null))
             .catch(() => null),
     ]);
-    if (!album || !rows) return null;
+    if (!album || !rows || !favorites) return null;
 
     const byId = new Map<string, Pick<Photo, 'thumb' | 'resized'>>(
         (links?.photos ?? []).map((link: Photo) => [link.id, { thumb: link.thumb, resized: link.resized }]),
     );
+    const favoriteIds = new Set(favorites.map((favorite) => favorite.photo_id));
     return {
         album,
-        photos: rows.map((row) => ({ ...row, ...(byId.get(row.id) ?? { thumb: null, resized: false }) })),
+        photos: rows.map((row) => ({
+            ...row,
+            ...(byId.get(row.id) ?? { thumb: null, resized: false }),
+            favorite: favoriteIds.has(row.id),
+        })),
     };
 }
 
@@ -107,11 +122,11 @@ export default function ManageAlbumPage() {
     };
 
     // Zolang een album openbaar is, kan iedereen de sleutel opvragen. Daarom krijgt het
-    // een nieuwe sleutel zodra het privé wordt.
+    // een nieuwe sleutel zodra het privé wordt. Een oude verloopdatum geldt niet voor die nieuwe link.
     const handleVisibility = () =>
         album?.is_public
             ? run(
-                  () => updateAlbum({ is_public: false, access_key: crypto.randomUUID() }),
+                  () => updateAlbum({ is_public: false, access_key: crypto.randomUUID(), expires_at: null }),
                   'Het album is nu privé en heeft een nieuwe klantenlink.',
               )
             : run(() => updateAlbum({ is_public: true }), 'Het album is nu openbaar.');
@@ -143,6 +158,9 @@ export default function ManageAlbumPage() {
     }
 
     const exposedFiles = album.is_public ? 0 : photos.filter((photo) => isPublicFile(photo.image_url)).length;
+
+    // Dezelfde nummers als in het album en het zipbestand; foto's zonder bestand krijgen er geen
+    const numbers = new Map(photos.filter((photo) => photo.thumb).map((photo, index) => [photo.id, index + 1]));
 
     return (
         <div className="min-h-screen bg-neutral-950 text-neutral-100 p-8">
@@ -200,7 +218,7 @@ export default function ManageAlbumPage() {
                                 kent. Upload ze hier opnieuw en verwijder de oude om ze echt privé te maken.
                             </p>
                         )}
-                        <div className="flex flex-wrap gap-2">
+                        <div className="flex flex-wrap items-start gap-2">
                             <button
                                 type="button"
                                 disabled={busy}
@@ -217,8 +235,22 @@ export default function ManageAlbumPage() {
                             >
                                 Bekijk album
                             </a>
+                            {!album.is_public && <CopyLinkButton slug={album.slug} accessKey={album.access_key} />}
                         </div>
                     </div>
+
+                    {!album.is_public && (
+                        <ExpirySetting
+                            expiresAt={album.expires_at}
+                            disabled={busy}
+                            onSave={(expires_at) =>
+                                run(
+                                    () => updateAlbum({ expires_at }),
+                                    expires_at ? 'Verloopdatum opgeslagen.' : 'Verloopdatum verwijderd.',
+                                )
+                            }
+                        />
+                    )}
                 </section>
 
                 <section className="bg-neutral-900 p-6 rounded-xl border border-neutral-800 space-y-6">
@@ -229,6 +261,8 @@ export default function ManageAlbumPage() {
                             onUploaded={refresh}
                         />
                     </div>
+
+                    <PhotoOrder albumId={album.id} photos={photos} disabled={busy} onSaved={refresh} />
 
                     {photos.length > 0 ? (
                         <ul className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -248,13 +282,26 @@ export default function ManageAlbumPage() {
                                             <p className="p-3 text-xs text-neutral-500">Bestand niet gevonden</p>
                                         )}
                                     </div>
-                                    <ConfirmButton
-                                        label="Verwijderen"
-                                        question="Deze foto definitief verwijderen?"
-                                        confirmLabel="Ja, verwijderen"
-                                        disabled={busy}
-                                        onConfirm={() => run(() => deletePhotos(supabase, [photo], removeStoredFiles), 'Foto verwijderd.')}
-                                    />
+                                    <div className="flex flex-wrap items-start gap-2">
+                                        <CoverButton
+                                            albumId={album.id}
+                                            photoId={photo.id}
+                                            isCover={photo.is_cover}
+                                            disabled={busy}
+                                            onChanged={async () => {
+                                                await refresh();
+                                                setMessage('Keuze voor de omslagfoto opgeslagen.');
+                                            }}
+                                            onError={setMessage}
+                                        />
+                                        <ConfirmButton
+                                            label="Verwijderen"
+                                            question="Deze foto definitief verwijderen?"
+                                            confirmLabel="Ja, verwijderen"
+                                            disabled={busy}
+                                            onConfirm={() => run(() => deletePhotos(supabase, [photo], removeStoredFiles), 'Foto verwijderd.')}
+                                        />
+                                    </div>
                                 </li>
                             ))}
                         </ul>
@@ -262,6 +309,10 @@ export default function ManageAlbumPage() {
                         <p className="text-sm text-neutral-500">Dit album bevat nog geen foto&apos;s.</p>
                     )}
                 </section>
+
+                {!album.is_public && (
+                    <FavoriteList photos={photos.map((photo) => ({ ...photo, number: numbers.get(photo.id) ?? 0 }))} />
+                )}
 
                 <section className="p-6 rounded-xl border border-red-950 space-y-4">
                     <h2 className="text-xl font-semibold text-white">Album verwijderen</h2>

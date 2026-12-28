@@ -1,0 +1,85 @@
+import 'server-only';
+import type { Metadata } from 'next';
+import { photoLinks } from '@/lib/photo-links';
+import { supabase, supabaseForAlbumKey } from '@/lib/supabase';
+
+interface Cover {
+    album_id: string;
+    id: string;
+    image_url: string | null;
+    storage_key: string | null;
+}
+
+// Zo lang kan een voorbeeldfoto nog zichtbaar blijven nadat een album privé is gemaakt
+const CACHE_SECONDS = 10 * 60;
+
+// Next vervangt openGraph uit de layout in zijn geheel. Zonder images hier is er dus ook geen foto.
+const OPEN_GRAPH = { type: 'website', siteName: 'XK Media', locale: 'nl_BE' } as const;
+const HIDDEN: Metadata = { robots: { index: false, follow: false }, openGraph: OPEN_GRAPH };
+
+// Omslagfoto's van openbare albums. Oudere foto's vallen af: daarvan bestaat alleen het grote origineel.
+async function publicCovers(): Promise<Cover[]> {
+    const { data, error } = await supabase.rpc('public_album_covers');
+    if (error) console.error("Fout bij ophalen omslagfoto's:", error.message);
+    return ((data ?? []) as Cover[]).filter((cover) => cover.storage_key);
+}
+
+// Titel en voorbeeldfoto voor wie een albumlink deelt
+export async function albumMetadata(slug: string, key: string | string[] | undefined): Promise<Metadata> {
+    // De databaseregels geven een privéalbum alleen terug als de sleutel klopt
+    const { data: album } = await supabaseForAlbumKey(key)
+        .from('albums')
+        .select('id, title, is_public')
+        .eq('slug', slug)
+        .maybeSingle();
+    if (!album) return HIDDEN;
+    if (!album.is_public) return { ...HIDDEN, title: album.title };
+
+    // Bewust zonder ?key=, ook als het album met een oude klantenlink is geopend
+    const path = `/albums/${encodeURIComponent(slug)}`;
+    const hasCover = (await publicCovers()).some((cover) => cover.album_id === album.id);
+
+    return {
+        title: album.title,
+        alternates: { canonical: path },
+        openGraph: {
+            ...OPEN_GRAPH,
+            url: path,
+            images: hasCover ? [{ url: `${path}/preview`, type: 'image/jpeg', alt: album.title }] : undefined,
+        },
+    };
+}
+
+const noImage = () => new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
+
+// Geeft de voorbeeldfoto van een openbaar album, of zonder slug die van het nieuwste album met een omslagfoto.
+// We sturen het bestand zelf en geen doorverwijzing: niet elke app volgt die, en opslaglinks verlopen.
+export async function previewResponse(slug?: string): Promise<Response> {
+    // Zonder klantsleutel, dus een privéalbum kan hier nooit uitkomen
+    const query = supabase.from('albums').select('id').eq('is_public', true);
+    const [{ data: albums, error }, covers] = await Promise.all([
+        slug === undefined ? query.order('created_at', { ascending: false }) : query.eq('slug', slug),
+        publicCovers(),
+    ]);
+    if (error) console.error('Fout bij ophalen album voor voorbeeldfoto:', error.message);
+
+    const byAlbum = new Map(covers.map((cover) => [cover.album_id, cover]));
+    const cover = albums?.map(({ id }) => byAlbum.get(id)).find((found) => found !== undefined);
+    if (!cover) return noImage();
+
+    try {
+        const [link] = await photoLinks(supabase, [cover], true);
+        const file = await fetch(link.thumb, { cache: 'no-store' });
+        if (!file.ok) throw new Error(`opslag gaf status ${file.status}`);
+
+        return new Response(await file.arrayBuffer(), {
+            headers: {
+                'Content-Type': 'image/jpeg',
+                'Cache-Control': `public, max-age=${CACHE_SECONDS}`,
+            },
+        });
+    } catch (error) {
+        console.error('Fout bij ophalen voorbeeldfoto:', error instanceof Error ? error.message : 'onbekend');
+        return noImage();
+    }
+}

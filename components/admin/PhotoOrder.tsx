@@ -1,0 +1,226 @@
+'use client';
+
+import { useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import Image from 'next/image';
+import { supabase } from '@/lib/supabase-browser';
+
+interface PhotoOrderProps {
+    albumId: string;
+    photos: { id: string; thumb: string | null; resized: boolean }[];
+    disabled?: boolean;
+    onSaved: () => Promise<void>;
+}
+
+const primaryButton =
+    'text-xs bg-white text-neutral-950 font-semibold px-3 py-1.5 rounded hover:bg-neutral-200 transition-colors disabled:opacity-50 aria-disabled:opacity-50';
+const button =
+    'text-xs bg-neutral-800 hover:bg-neutral-700 text-neutral-200 px-3 py-1.5 rounded transition-colors disabled:opacity-50 aria-disabled:opacity-50';
+
+// Laat de beheerder de volgorde van de foto's kiezen. Er wordt pas iets bewaard bij opslaan.
+export default function PhotoOrder({ albumId, photos, disabled = false, onSaved }: PhotoOrderProps) {
+    const [order, setOrder] = useState<string[] | null>(null); // null = gesloten
+    const [saving, setSaving] = useState(false);
+    const [notice, setNotice] = useState({ nr: 0, text: '', error: false });
+    const [dragged, setDragged] = useState<string | null>(null);
+    const [target, setTarget] = useState<string | null>(null);
+    const openButton = useRef<HTMLButtonElement>(null);
+    const panel = useRef<HTMLDivElement>(null);
+
+    const locked = disabled || saving;
+
+    // De lijst met foto's kan veranderen terwijl dit open staat. Verwijderde foto's vallen weg en
+    // nieuwe komen vooraan, net als overal waar nog geen volgorde is opgeslagen.
+    const byId = new Map(photos.map((photo) => [photo.id, photo]));
+    const chosen = new Set(order);
+    const ids = [
+        ...photos.filter((photo) => !chosen.has(photo.id)).map((photo) => photo.id),
+        ...(order ?? []).filter((id) => byId.has(id)),
+    ];
+
+    // Het nummer zorgt dat een schermlezer ook twee keer dezelfde tekst voorleest
+    const announce = (text: string, error = false) => setNotice(({ nr }) => ({ nr: nr + 1, text, error }));
+
+    const open = () => {
+        flushSync(() => {
+            setOrder(ids);
+            announce('');
+        });
+        panel.current?.focus();
+    };
+
+    const close = () => {
+        flushSync(() => setOrder(null));
+        // De knop die de focus had is nu weg
+        if (document.activeElement === document.body) openButton.current?.focus();
+    };
+
+    const move = (id: string, to: number) => {
+        const from = ids.indexOf(id);
+        if (locked || from === -1 || to < 0 || to >= ids.length || to === from) return false;
+        const next = ids.filter((other) => other !== id);
+        next.splice(to, 0, id);
+        flushSync(() => {
+            setOrder(next);
+            announce(`Foto ${from + 1} staat nu op plaats ${to + 1} van ${next.length}.`);
+        });
+        return true;
+    };
+
+    const handleMove = (e: React.MouseEvent<HTMLButtonElement>, id: string, to: number) => {
+        const clicked = e.currentTarget;
+        if (!move(id, to)) return;
+        // Verplaatsen in de pagina kan de focus wegnemen
+        clicked.focus({ preventScroll: true });
+        clicked.closest('li')?.scrollIntoView({ block: 'nearest' });
+    };
+
+    const stopDragging = () => {
+        setDragged(null);
+        setTarget(null);
+    };
+
+    const handleSave = async () => {
+        if (locked) return;
+        setSaving(true);
+        announce('Volgorde opslaan...');
+        try {
+            const { data, error } = await supabase.rpc('set_photo_order', { p_album_id: albumId, p_photo_ids: ids });
+            if (error) throw error;
+            if (data !== ids.length) {
+                // Waarschijnlijk is er elders een foto verwijderd. Met een verse lijst lukt opnieuw opslaan wel.
+                await onSaved();
+                throw new Error("niet alle foto's zijn bijgewerkt. Controleer de volgorde en sla opnieuw op");
+            }
+            await onSaved();
+            announce('Volgorde opgeslagen.');
+            close();
+        } catch (error) {
+            const reason = error && typeof error === 'object' && 'message' in error ? error.message : 'onbekende fout';
+            announce(`Opslaan mislukt: ${reason}.`, true);
+        }
+        setSaving(false);
+    };
+
+    if (!order && photos.length < 2) return null;
+
+    return (
+        <div className="space-y-4">
+            {/* Blijft in beeld, zodat opslaan en meldingen ook bij veel foto's bereikbaar zijn */}
+            <div className={order ? 'sticky top-0 z-10 bg-neutral-900 py-3 space-y-2' : 'space-y-2'}>
+                {order ? (
+                    <div
+                        ref={panel}
+                        role="group"
+                        aria-label="Volgorde wijzigen"
+                        tabIndex={-1}
+                        className="flex flex-wrap gap-2 focus:outline-none"
+                    >
+                        {/* aria-disabled in plaats van disabled, anders raakt de focus kwijt tijdens het opslaan */}
+                        <button type="button" aria-disabled={locked} onClick={handleSave} className={primaryButton}>
+                            Volgorde opslaan
+                        </button>
+                        <button
+                            type="button"
+                            aria-disabled={saving}
+                            onClick={() => {
+                                if (saving) return;
+                                announce('');
+                                close();
+                            }}
+                            className={button}
+                        >
+                            Annuleren
+                        </button>
+                    </div>
+                ) : (
+                    <button ref={openButton} type="button" disabled={disabled} onClick={open} className={button}>
+                        Volgorde wijzigen
+                    </button>
+                )}
+                <div role="status" className="text-xs">
+                    {notice.text && (
+                        <p key={notice.nr} className={notice.error ? 'text-red-300' : 'text-neutral-300'}>
+                            {notice.text}
+                        </p>
+                    )}
+                </div>
+            </div>
+
+            {order && (
+                <ol className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+                    {ids.map((id, index) => {
+                        const { thumb, resized } = byId.get(id)!;
+                        const number = index + 1;
+                        const moves = [
+                            { label: 'Naar voren', to: index - 1, possible: index > 0 },
+                            { label: 'Naar achteren', to: index + 1, possible: index < ids.length - 1 },
+                            { label: 'Vooraan', to: 0, possible: index > 0 },
+                        ];
+                        return (
+                            <li
+                                key={id}
+                                draggable={!locked}
+                                onDragStart={(e) => {
+                                    e.dataTransfer.effectAllowed = 'move';
+                                    // Eigen type, zodat loslaten buiten de lijst niets opent
+                                    e.dataTransfer.setData('application/x-photo-order', id);
+                                    setDragged(id);
+                                }}
+                                onDragOver={(e) => {
+                                    if (!dragged) return; // Bijvoorbeeld een bestand van de computer
+                                    e.preventDefault();
+                                    e.dataTransfer.dropEffect = 'move';
+                                    if (target !== id) setTarget(id);
+                                }}
+                                onDrop={(e) => {
+                                    if (!dragged) return;
+                                    e.preventDefault();
+                                    move(dragged, index);
+                                    stopDragging();
+                                }}
+                                onDragEnd={stopDragging}
+                                className={`scroll-mt-28 space-y-2 ${locked ? '' : 'cursor-grab'} ${dragged === id ? 'opacity-50' : ''}`}
+                            >
+                                <div
+                                    className={`relative aspect-square rounded overflow-hidden bg-neutral-950 border ${
+                                        target === id && dragged !== id ? 'border-white' : 'border-neutral-800'
+                                    }`}
+                                >
+                                    {thumb ? (
+                                        <Image
+                                            src={thumb}
+                                            unoptimized={resized}
+                                            alt={`Foto ${number}`}
+                                            fill
+                                            sizes="(min-width: 768px) 160px, (min-width: 640px) 33vw, 50vw"
+                                            draggable={false} // Anders sleep je de afbeelding in plaats van het vak
+                                            className="object-cover"
+                                        />
+                                    ) : (
+                                        <p className="p-3 text-xs text-neutral-500">Bestand niet gevonden</p>
+                                    )}
+                                </div>
+                                <p className="text-xs text-neutral-400">{number}</p>
+                                <div className="flex flex-wrap gap-1">
+                                    {moves.map(({ label, to, possible }) => (
+                                        <button
+                                            key={label}
+                                            type="button"
+                                            aria-label={`Foto ${number}: ${label.toLowerCase()}`}
+                                            aria-disabled={locked || !possible}
+                                            onClick={(e) => handleMove(e, id, to)}
+                                            className={button}
+                                        >
+                                            {label}
+                                        </button>
+                                    ))}
+                                </div>
+                            </li>
+                        );
+                    })}
+                </ol>
+            )}
+        </div>
+    );
+}

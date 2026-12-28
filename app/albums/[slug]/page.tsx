@@ -1,4 +1,6 @@
 // src/app/albums/[slug]/page.tsx
+import type { Metadata } from 'next';
+import { albumMetadata } from '@/lib/album-metadata';
 import { photoLinks } from '@/lib/photo-links';
 import { supabaseForAlbumKey } from '@/lib/supabase';
 import { notFound } from 'next/navigation';
@@ -9,6 +11,12 @@ import PhotoGallery from '@/components/PhotoGallery';
 interface PageProps {
     params: Promise<{ slug: string }>;
     searchParams: Promise<{ key?: string | string[] }>;
+}
+
+export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
+    const { slug } = await params;
+    const { key } = await searchParams;
+    return albumMetadata(slug, key);
 }
 
 export default async function AlbumDetailPage({ params, searchParams }: PageProps) {
@@ -35,6 +43,7 @@ export default async function AlbumDetailPage({ params, searchParams }: PageProp
         .from('photos')
         .select('*')
         .eq('album_id', album.id) // <--- Hier gebruiken we album.id i.p.v. slug
+        .order('position', { ascending: true, nullsFirst: true })
         .order('created_at', { ascending: false });
 
     if (photosError) {
@@ -49,6 +58,15 @@ export default async function AlbumDetailPage({ params, searchParams }: PageProp
             : `/albums/${encodeURIComponent(slug)}/download?${new URLSearchParams({ photo: photo.id, key: String(key) })}`,
     }));
     const downloadHrefs = photos.flatMap(({ downloadHref }) => downloadHref ?? []);
+
+    // 4. Favorieten horen alleen bij privéalbums; de sleutel geeft precies die van dit album vrij
+    const { data: favoriteRows, error: favoritesError } = album.is_public
+        ? { data: null, error: null }
+        : await supabase.from('photo_favorites').select('photo_id');
+
+    if (favoritesError) {
+        console.error('Fout bij ophalen favorieten:', favoritesError.message);
+    }
 
     return (
         <div className="min-h-screen bg-neutral-950 text-neutral-100 selection:bg-neutral-800">
@@ -68,7 +86,22 @@ export default async function AlbumDetailPage({ params, searchParams }: PageProp
 
                 {/* Foto Grid */}
                 {photos.length > 0 ? (
-                    <PhotoGallery title={album.title} photos={photos} />
+                    <>
+                        {favoritesError && (
+                            <p role="status" className="mb-6 text-center text-sm text-neutral-400">
+                                De favorieten konden niet worden geladen. Vernieuw de pagina.
+                            </p>
+                        )}
+                        <PhotoGallery
+                            title={album.title}
+                            photos={photos}
+                            favorites={
+                                favoriteRows
+                                    ? { albumKey: String(key), photoIds: favoriteRows.map((row) => row.photo_id) }
+                                    : undefined
+                            }
+                        />
+                    </>
                 ) : (
                     <p className="text-neutral-500 text-center py-10">
                         Dit album bevat nog geen foto&apos;s.

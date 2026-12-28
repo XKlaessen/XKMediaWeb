@@ -2,6 +2,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { supabase } from '@/lib/supabase-browser';
 import { useRouter } from 'next/navigation';
 
@@ -54,6 +55,10 @@ export default function LoginPage() {
                 <button type="submit" className="w-full bg-white text-neutral-950 font-semibold py-2 rounded hover:bg-neutral-200 transition-colors">
                     Inloggen
                 </button>
+
+                <Link href="/admin/forgot-password" className="block mt-4 text-center text-sm text-neutral-400 hover:text-white transition-colors">
+                    Wachtwoord vergeten?
+                </Link>
             </form>
         </div>
     );

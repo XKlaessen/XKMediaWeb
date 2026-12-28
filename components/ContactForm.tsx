@@ -1,23 +1,64 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const inputClass =
     'w-full bg-neutral-950 border border-neutral-800 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-neutral-600';
 
-// Opent het e-mailprogramma van de bezoeker met een ingevuld bericht.
-// De bezoeker verstuurt het zelf, dus er is geen aparte e-maildienst nodig.
-export default function ContactForm({ email }: { email: string }) {
-    const [name, setName] = useState('');
-    const [message, setMessage] = useState('');
-    const [opened, setOpened] = useState(false);
+type Status = 'idle' | 'opened' | 'sending' | 'sent' | 'invalid' | 'failed';
 
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
+const statusText: Record<Status, string> = {
+    idle: '',
+    opened: 'Je e-mailprogramma zou nu moeten openen. Verstuur het bericht daar. Gebeurt er niets? Mail dan naar het adres hieronder.',
+    sending: 'Je bericht wordt verstuurd...',
+    sent: 'Je bericht is verstuurd.',
+    invalid: 'Je bericht is niet verstuurd. Controleer je naam en e-mailadres, of mail naar het adres hieronder.',
+    failed: 'Je bericht is niet verstuurd. Probeer het later opnieuw of mail naar het adres hieronder.',
+};
+
+// Met canSend verstuurt de website het bericht zelf. Zonder die instelling opent het
+// formulier het e-mailprogramma van de bezoeker, die het bericht dan zelf verstuurt.
+export default function ContactForm({ email, canSend }: { email: string; canSend: boolean }) {
+    const [name, setName] = useState('');
+    const [sender, setSender] = useState('');
+    const [message, setMessage] = useState('');
+    const [website, setWebsite] = useState('');
+    const [status, setStatus] = useState<Status>('idle');
+    const openedAt = useRef(0);
+    const sending = status === 'sending';
+
+    useEffect(() => {
+        openedAt.current = performance.now();
+    }, []);
+
+    const openMailProgram = () => {
         const subject = encodeURIComponent(`Bericht via de website van ${name.trim()}`);
         const body = encodeURIComponent(`${message.trim()}\n\n${name.trim()}`.replace(/\r?\n/g, '\r\n'));
         window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
-        setOpened(true);
+        setStatus('opened');
+    };
+
+    const send = async () => {
+        setStatus('sending');
+        const elapsed = performance.now() - openedAt.current;
+        try {
+            const response = await fetch('/contact/send', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, email: sender, message, website, elapsed }),
+            });
+            if (response.ok) setMessage('');
+            setStatus(response.ok ? 'sent' : response.status === 422 ? 'invalid' : 'failed');
+        } catch {
+            setStatus('failed');
+        }
+    };
+
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (sending) return;
+        if (canSend) send();
+        else openMailProgram();
     };
 
     return (
@@ -29,12 +70,28 @@ export default function ContactForm({ email }: { email: string }) {
                     type="text"
                     autoComplete="name"
                     placeholder="Jan Jansen"
+                    maxLength={canSend ? 100 : undefined}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     className={inputClass}
                     required
                 />
             </div>
+            {canSend && (
+                <div>
+                    <label htmlFor="email" className="block text-sm text-neutral-400 mb-2">Jouw e-mailadres</label>
+                    <input
+                        id="email"
+                        type="email"
+                        autoComplete="email"
+                        maxLength={254}
+                        value={sender}
+                        onChange={(e) => setSender(e.target.value)}
+                        className={inputClass}
+                        required
+                    />
+                </div>
+            )}
             <div>
                 <label htmlFor="message" className="block text-sm text-neutral-400 mb-2">Jouw bericht</label>
                 <textarea
@@ -42,21 +99,38 @@ export default function ContactForm({ email }: { email: string }) {
                     rows={6}
                     maxLength={1500}
                     value={message}
+                    readOnly={sending}
                     onChange={(e) => setMessage(e.target.value)}
                     className={inputClass}
                     required
                 />
             </div>
+            {/* Lokveld tegen spam: onzichtbaar voor bezoekers, dus alleen robots vullen het in */}
+            {canSend && (
+                <div aria-hidden="true" className="absolute -left-[9999px]">
+                    <label htmlFor="website">Website</label>
+                    <input
+                        id="website"
+                        type="text"
+                        name="website"
+                        tabIndex={-1}
+                        autoComplete="off"
+                        value={website}
+                        onChange={(e) => setWebsite(e.target.value)}
+                    />
+                </div>
+            )}
             <button
                 type="submit"
-                className="w-full py-3 bg-white text-neutral-950 font-semibold rounded-lg hover:bg-neutral-200 transition-colors"
+                disabled={sending}
+                className="w-full py-3 bg-white text-neutral-950 font-semibold rounded-lg hover:bg-neutral-200 transition-colors disabled:opacity-50"
             >
-                Open in e-mail
+                {canSend ? 'Versturen' : 'Open in e-mail'}
             </button>
             <p role="status" className="text-sm text-neutral-400">
-                {opened
-                    ? 'Je e-mailprogramma zou nu moeten openen. Verstuur het bericht daar. Gebeurt er niets? Mail dan naar het adres hieronder.'
-                    : 'Je bericht wordt klaargezet in je eigen e-mailprogramma.'}
+                {!canSend && status === 'idle'
+                    ? 'Je bericht wordt klaargezet in je eigen e-mailprogramma.'
+                    : statusText[status]}
             </p>
         </form>
     );

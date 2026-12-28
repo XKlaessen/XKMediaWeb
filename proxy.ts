@@ -29,8 +29,9 @@ export async function proxy(request: NextRequest) {
     // getUser() laat Supabase het token controleren; een nagemaakte cookie werkt dus niet
     const { data: { user } } = await supabase.auth.getUser();
 
-    const isLoginPage = request.nextUrl.pathname === '/admin/login';
-    if (!user && !isLoginPage) {
+    // Wie zijn wachtwoord kwijt is, kan niet inloggen en moet dus ook hierbij kunnen
+    const isPublicPage = ['/admin/login', '/admin/forgot-password'].includes(request.nextUrl.pathname);
+    if (!user && !isPublicPage) {
         const redirect = NextResponse.redirect(new URL('/admin/login', request.url));
         // Neem cookiewijzigingen mee, zodat een verlopen sessie ook echt wordt gewist
         response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));

@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase-browser';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import PhotoUpload from '@/components/PhotoUpload';
+import CopyLinkButton from '@/components/admin/CopyLinkButton';
 
 interface Album {
     id: string;
@@ -14,6 +15,8 @@ interface Album {
     access_key: string;
     is_public: boolean;
     created_at: string;
+    expires_at: string | null;
+    link_expired: boolean; // berekend bij het laden, geen kolom
     photos: { count: number }[];
 }
 
@@ -22,7 +25,14 @@ const loadAlbums = async (): Promise<Album[] | null> => {
         .from('albums')
         .select('*, photos(count)')
         .order('created_at', { ascending: false });
-    return data;
+    if (!data) return null;
+
+    // Hier en niet tijdens het renderen, want de huidige tijd verandert steeds
+    const now = Date.now();
+    return data.map((album) => ({
+        ...album,
+        link_expired: album.expires_at !== null && Date.parse(album.expires_at) <= now,
+    }));
 };
 
 export default function AdminDashboard() {
@@ -172,8 +182,11 @@ export default function AdminDashboard() {
                                                 Klant URL-sleutel: {album.access_key}
                                             </p>
                                         )}
+                                        {!album.is_public && album.link_expired && (
+                                            <p className="text-xs text-amber-300 mt-1">Klantenlink verlopen</p>
+                                        )}
                                     </div>
-                                    <div className="flex items-start gap-2 shrink-0">
+                                    <div className="flex flex-wrap items-start gap-2 shrink-0">
                                         <PhotoUpload albumId={album.id} onUploaded={refreshAlbums} />
                                         <Link
                                             href={`/admin/albums/${album.id}`}
@@ -189,6 +202,9 @@ export default function AdminDashboard() {
                                         >
                                             Bekijk album
                                         </a>
+                                        {!album.is_public && (
+                                            <CopyLinkButton slug={album.slug} accessKey={album.access_key} />
+                                        )}
                                     </div>
                                 </div>
                             ))}
