@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Footer from '@/components/Footer';
 import Navbar from '@/components/Navbar';
-import { CONTACT_EMAIL } from '@/lib/email';
+import { canSendEmail, CONTACT_EMAIL } from '@/lib/email';
 import { siteTexts } from '@/lib/load-site-texts';
 import { PRIVACY_FIELDS, privacyComplete } from '@/lib/privacy';
 
@@ -31,6 +31,7 @@ export default async function PrivacyPage() {
     const facts = Object.fromEntries(
         PRIVACY_FIELDS.map(({ key, label }) => [key, texts[key].trim().replace(/\.$/, '') || `[in te vullen: ${label}]`]),
     ) as Record<(typeof PRIVACY_FIELDS)[number]['key'], string>;
+    const usesResend = canSendEmail();
     const email = <a href={`mailto:${CONTACT_EMAIL}`} className={linkClass}>{CONTACT_EMAIL}</a>;
 
     return (
@@ -47,7 +48,8 @@ export default async function PrivacyPage() {
 
                     <Section title="Wie is verantwoordelijk?">
                         <p>
-                            XKMedia: {facts.privacy_naam}, {facts.privacy_adres}. Ondernemingsnummer: {facts.privacy_ondernemingsnummer}.
+                            XKMedia: {facts.privacy_naam}, {facts.privacy_adres}.{' '}
+                            {texts.privacy_ondernemingsnummer.trim() && `Ondernemingsnummer: ${facts.privacy_ondernemingsnummer}. `}
                             Voor alle vragen over je gegevens kun je mailen naar {email}.
                         </p>
                     </Section>
@@ -55,8 +57,11 @@ export default async function PrivacyPage() {
                     <Section title="Als je contact opneemt">
                         <p>
                             Via het contactformulier ontvang ik je naam, je e-mailadres en je bericht. Die gebruik ik
-                            om je te antwoorden. Het bericht komt per e-mail bij mij aan, via de e-maildienst Resend
-                            of via je eigen e-mailprogramma als het formulier dat opent. De website zelf bewaart je
+                            om je te antwoorden. Het bericht komt per e-mail bij mij aan,{' '}
+                            {usesResend
+                                ? 'via de e-maildienst Resend of via je eigen e-mailprogramma als het formulier dat opent'
+                                : 'via je eigen e-mailprogramma, dat het formulier voor je opent'}
+                            . De website zelf bewaart je
                             bericht niet.
                         </p>
                         <p>
@@ -142,9 +147,11 @@ export default async function PrivacyPage() {
                                 Cloudflare, voor de fotobestanden. Die staan in een opslag die is ingesteld op de
                                 Europese Unie.
                             </li>
-                            <li>
-                                Resend, voor het versturen van e-mail vanaf de website. Regio: {facts.privacy_regio_resend}.
-                            </li>
+                            {usesResend && (
+                                <li>
+                                    Resend, voor het versturen van e-mail vanaf de website. Regio: {facts.privacy_regio_resend}.
+                                </li>
+                            )}
                             <li>Mijn mailbox, waar je berichten aankomen. Aanbieder: {facts.privacy_mailbox}.</li>
                         </ul>
                         <p>
