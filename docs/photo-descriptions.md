@@ -5,7 +5,7 @@ readers read it aloud. It does not appear as visible text on the site.
 
 ## How the owner uses it
 
-1. Open an album in the admin area, or **Portfoliofoto's en teksten**.
+1. Open an album in the admin area, or **Homepagina**.
 2. Type a description under the photo (at most 200 characters) and click "Opslaan" or press Enter.
 
 "Beschrijving opgeslagen." or an error appears under the field. After an error the text stays in the field, so it can be
