@@ -1,9 +1,10 @@
 'use client';
 
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import FavoriteButton from '@/components/FavoriteButton';
 import { trackFavoriteSave } from '@/lib/favorite-saves';
+import { mosaic } from '@/lib/mosaic';
 import { supabaseForAlbumKey } from '@/lib/supabase';
 
 export interface GalleryPhoto {
@@ -14,6 +15,7 @@ export interface GalleryPhoto {
     downloadHref?: string; // Alleen bij privéalbums
     ratio?: number; // Breedte gedeeld door hoogte; zonder ratio is de foto in het overzicht vierkant bijgesneden
     description?: string; // Voor zoekmachines en schermlezers; mag leeg zijn
+    featured?: boolean; // Blikvanger: staat groot in de mosaic-indeling
 }
 
 export interface GalleryText {
@@ -29,6 +31,7 @@ interface PhotoGalleryProps {
     favorites?: { albumKey: string; photoIds: string[] }; // Alleen bij privéalbums
     narrow?: boolean; // Voor een smalle pagina: lagere rijen, zodat er twee liggende foto's naast elkaar passen
     texts?: GalleryText[]; // Tekst tussen de foto's
+    mosaic?: boolean; // Op grote schermen een indeling met blikvangers, zie lib/mosaic.ts
 }
 
 // De foto's vullen samen rijen over de volle breedte, elk in hun eigen vorm. --row is de
@@ -36,6 +39,10 @@ interface PhotoGalleryProps {
 // Het lege vak achteraan voorkomt dat een onvolledige laatste rij op grote schermen wordt uitgerekt.
 const rowsClass =
     'flex flex-wrap items-center gap-4 md:gap-6 [--row:11rem] sm:[--row:12rem] sm:after:content-[""] sm:after:grow-[100000]';
+// In de mosaic-indeling verdeelt lib/mosaic.ts vanaf lg de plaats. Op kleinere schermen gelden de rijen hierboven
+// en vallen de blokken weg (contents). --gap moet gelijk zijn aan de tussenruimte.
+const mosaicClass = 'lg:justify-center lg:after:hidden lg:[--gap:1.5rem]';
+const blockClass = 'contents lg:flex lg:gap-(--gap) lg:basis-full';
 // Een tekst neemt de plaats in van een liggende foto; op een telefoon de volle breedte
 const textClass = 'basis-full sm:basis-[max(17rem,calc(1.3*var(--row)))] grow-[130] min-w-0 py-4 sm:px-4 space-y-3';
 
@@ -71,7 +78,7 @@ async function saveFavorite(client: ReturnType<typeof supabaseForAlbumKey>, phot
     return photo !== null;
 }
 
-export default function PhotoGallery({ title, photos: allPhotos, favorites, narrow = false, texts = [] }: PhotoGalleryProps) {
+export default function PhotoGallery({ title, photos: allPhotos, favorites, narrow = false, texts = [], mosaic: useMosaic = false }: PhotoGalleryProps) {
     const [favoriteIds, setFavoriteIds] = useState(() => new Set(favorites?.photoIds));
     // De foto's die favoriet waren toen het filter aanging; null = alles tonen. Wie een favoriet
     // weghaalt, houdt de foto in beeld, zodat er niets verspringt en je je kunt bedenken.
@@ -167,16 +174,112 @@ export default function PhotoGallery({ title, photos: allPhotos, favorites, narr
         if (Math.abs(dx) > SWIPE_DISTANCE && Math.abs(dx) > Math.abs(dy)) step(dx > 0 ? -1 : 1);
     };
 
-    // De teksten die na dit aantal foto's komen
+    // wide: hoe het item vanaf lg in zijn blok past (de CSS-waarde van flex); alleen in de mosaic-indeling
+    const renderText = ({ id, title: heading, body }: GalleryText, wide?: string) => (
+        <div
+            key={id}
+            role="listitem"
+            style={{ '--wide': wide } as React.CSSProperties}
+            className={`${textClass} ${wide ? 'lg:[flex:var(--wide)] lg:flex lg:flex-col lg:justify-center' : ''}`}
+        >
+            {heading && <h2 className="text-xl font-semibold text-white">{heading}</h2>}
+            <p className="text-neutral-400 leading-relaxed whitespace-pre-line">{body}</p>
+        </div>
+    );
+
+    const renderPhoto = (item: (typeof photos)[number], index: number, wide?: string) => {
+        const large = useMosaic && item.featured;
+        // Maal 100, want met een totaal onder 1 vult een staande foto alleen de rij niet
+        const flow =
+            large && item.ratio >= 1 ? '1 1 100%' : `${item.ratio * 100} 1 calc(${item.ratio} * var(--row))`;
+        return (
+            <div
+                key={item.id}
+                role="listitem"
+                className={`relative [flex:var(--flow)] ${wide ? 'lg:min-w-0 lg:[flex:var(--wide)]' : ''}`}
+                style={{ '--flow': flow, '--wide': wide } as React.CSSProperties}
+            >
+                <button
+                    type="button"
+                    onClick={() => show(index)}
+                    // Dit label vervangt voor schermlezers de alt-tekst, dus de beschrijving hoort er ook in
+                    aria-label={`Bekijk foto ${item.number} van ${allPhotos.length} op volledig scherm${item.description ? `: ${item.description}` : ''}`}
+                    style={{ aspectRatio: item.ratio }}
+                    className="group relative block w-full rounded-xl overflow-hidden bg-neutral-900 border border-neutral-800 shadow-lg cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                >
+                    <Image
+                        src={large ? item.src : item.thumb}
+                        unoptimized={item.resized}
+                        alt={item.description ?? ''}
+                        fill
+                        sizes={
+                            large
+                                ? '(min-width: 1280px) 850px, 100vw'
+                                : '(min-width: 1280px) 620px, (min-width: 640px) 50vw, 100vw'
+                        }
+                        className="object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                </button>
+                {favorites && (
+                    <FavoriteButton
+                        number={item.number}
+                        active={favoriteIds.has(item.id)}
+                        onToggle={() => trackFavoriteSave(toggleFavorite(item))}
+                        className={`${controlClass} absolute right-3 top-3 w-11 h-11 text-xl`}
+                    />
+                )}
+            </div>
+        );
+    };
+
+    // Foto's en teksten in één lijst, in volgorde
     const textsAfter = (count: number) =>
         texts
             .filter(({ after }) => after === count)
-            .map(({ id, title: heading, body }) => (
-                <li key={id} className={textClass}>
-                    {heading && <h2 className="text-xl font-semibold text-white">{heading}</h2>}
-                    <p className="text-neutral-400 leading-relaxed whitespace-pre-line">{body}</p>
-                </li>
-            ));
+            .map((text) => ({
+                size: { text: `${text.title}\n${text.body}` },
+                render: (wide?: string) => renderText(text, wide),
+            }));
+    const items = [
+        ...textsAfter(0),
+        ...photos.flatMap((item, index) => [
+            {
+                size: { ratio: item.ratio, featured: item.featured },
+                render: (wide?: string) => renderPhoto(item, index, wide),
+            },
+            ...textsAfter(index + 1),
+        ]),
+    ];
+
+    const renderMosaic = () =>
+        mosaic(items.map(({ size }) => size)).map((block) => {
+            if (block.type === 'row') {
+                return (
+                    <div
+                        key={block.start}
+                        className={`${blockClass} lg:items-center lg:max-w-(--width)`}
+                        style={{ '--width': `${block.width * 100}%` } as React.CSSProperties}
+                    >
+                        {block.ratios.map((ratio, i) => items[block.start + i].render(`${ratio * 100} 1 0%`))}
+                    </div>
+                );
+            }
+            const part = items.slice(block.start, block.start + block.count);
+            const star = (block.side === 'left' ? part.shift() : part.pop())!.render('1 1 0%');
+            return (
+                <div key={block.start} className={blockClass}>
+                    {block.side === 'left' && star}
+                    <div
+                        className="contents lg:flex lg:flex-none lg:flex-col lg:justify-center lg:gap-(--gap) lg:w-(--stack)"
+                        style={{ '--stack': block.stack } as React.CSSProperties}
+                    >
+                        {/* Een tekst vult wat er in de kolom overblijft */}
+                        {part.map((item) => item.render('text' in item.size ? '1 0 auto' : '0 0 auto'))}
+                    </div>
+                    {block.side === 'right' && star}
+                </div>
+            );
+        });
 
     return (
         <>
@@ -194,45 +297,13 @@ export default function PhotoGallery({ title, photos: allPhotos, favorites, narr
                 </div>
             )}
 
-            <ul className={`${rowsClass} ${narrow ? 'lg:[--row:14rem]' : 'lg:[--row:18rem]'}`}>
-                {textsAfter(0)}
-                {photos.map((item, index) => (
-                    <Fragment key={item.id}>
-                        <li
-                            className="relative"
-                            // Maal 100, want met een totaal onder 1 vult een staande foto alleen de rij niet
-                            style={{ flex: `${item.ratio * 100} 1 calc(${item.ratio} * var(--row))` }}
-                        >
-                            <button
-                                type="button"
-                                onClick={() => show(index)}
-                                // Dit label vervangt voor schermlezers de alt-tekst, dus de beschrijving hoort er ook in
-                                aria-label={`Bekijk foto ${item.number} van ${allPhotos.length} op volledig scherm${item.description ? `: ${item.description}` : ''}`}
-                                style={{ aspectRatio: item.ratio }}
-                                className="group relative block w-full rounded-xl overflow-hidden bg-neutral-900 border border-neutral-800 shadow-lg cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-                            >
-                                <Image
-                                    src={item.thumb}
-                                    unoptimized={item.resized}
-                                    alt={item.description ?? ''}
-                                    fill
-                                    sizes="(min-width: 1280px) 620px, (min-width: 640px) 50vw, 100vw"
-                                    className="object-cover group-hover:scale-105 transition-transform duration-300"
-                                />
-                            </button>
-                            {favorites && (
-                                <FavoriteButton
-                                    number={item.number}
-                                    active={favoriteIds.has(item.id)}
-                                    onToggle={() => trackFavoriteSave(toggleFavorite(item))}
-                                    className={`${controlClass} absolute right-3 top-3 w-11 h-11 text-xl`}
-                                />
-                            )}
-                        </li>
-                        {textsAfter(index + 1)}
-                    </Fragment>
-                ))}
-            </ul>
+            {/* Geen <ul>: daarin mogen de blokken van de mosaic-indeling niet staan */}
+            <div
+                role="list"
+                className={`${rowsClass} ${narrow ? 'lg:[--row:14rem]' : 'lg:[--row:18rem]'} ${useMosaic ? mosaicClass : ''}`}
+            >
+                {useMosaic ? renderMosaic() : items.map((item) => item.render())}
+            </div>
 
             {/* Vast in beeld, want de klant kan ver naar beneden zijn gescrold */}
             {favorites && (

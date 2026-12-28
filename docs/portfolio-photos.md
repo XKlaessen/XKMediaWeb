@@ -25,21 +25,30 @@ supported.
 Under **Volgorde**, photos and texts are in one list, so a text can go anywhere between the photos. A new text comes
 first until you save an order. Texts only show on the homepage when there are portfolio photos.
 
-Style them with `textClass` and `textsAfter` in `components/PhotoGallery.tsx`.
+Style them with `textClass` and `renderText` in `components/PhotoGallery.tsx`.
 
-## The grid
+## Star photos and the layout
 
-Photos are shown whole, never cropped, in rows that fill the width. Photos in a row have the same height, and the saved
-order runs from left to right. An incomplete last row keeps its normal size; on phones it fills the width.
+On the same dashboard page, click **Groot tonen** under a photo to make it a star. It then shows large on the homepage.
+Click again to undo it.
 
-The look is set in `rowsClass` in `components/PhotoGallery.tsx`:
+On screens from 1024 pixels wide, `lib/mosaic.ts` arranges the photos and texts:
 
-- `gap-4 md:gap-6`: the space between photos, on phones and on larger screens.
-- `--row`: the height a row aims for. Larger means bigger photos and fewer next to each other.
+- A star has one to three smaller photos or texts beside it, in a column of the same height. These come right before or
+  after it in the saved order. To put something else beside a star, change the order.
+- Stars alternate between left and right where the order allows it.
+- Everything else fills rows across the full width. Photos are shown whole, never cropped, in the saved order.
+- Two stars in a row with nothing between them can end up side by side, at the same size. Leave two or three photos
+  between stars for the best result, and use landscape photos: a portrait star becomes very tall.
 
-Albums use the same component and the same rows, so a change here changes both. The size of each photo is stored at
-upload, so the page does not jump while loading. A photo without a stored size gets a cropped square tile; the
-full-screen viewer still shows it whole.
+The numbers at the top of `lib/mosaic.ts` control the look, such as `STAR_WIDTH` and `ROW_HEIGHT`. The space between
+photos is `--gap` in `mosaicClass` and `gap-4 md:gap-6` in `rowsClass`, in `components/PhotoGallery.tsx`.
+
+On smaller screens the rows from `rowsClass` apply, and a landscape star fills the width. `--row` is the height such a row
+aims for. Albums and the About page use those rows on every screen.
+
+The size of each photo is stored at upload, so the page does not jump while loading. A photo without a stored size gets a
+cropped square tile; the full-screen viewer still shows it whole.
 
 For a logo or other images that rarely change, use the `public/` folder instead.
 
@@ -49,6 +58,8 @@ For a logo or other images that rarely change, use the `public/` folder instead.
 | --- | --- |
 | `components/PortfolioPhotos.tsx` | Loads and shows the photos |
 | `components/admin/PortfolioTexts.tsx` | Adding and changing texts |
+| `lib/mosaic.ts` | Arranges photos and texts on large screens |
+| `components/admin/StarToggle.tsx` | The button that makes a photo a star |
 | `app/page.tsx` | Where they are placed on the homepage |
 | `app/admin/portfolio/page.tsx` | The admin page |
 | `lib/portfolio.ts` | The name that replaces an album id in shared code; the shared order |

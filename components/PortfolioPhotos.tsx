@@ -7,7 +7,7 @@ import { supabase } from '@/lib/supabase';
 async function loadPortfolio() {
     try {
         const [photoRows, textRows] = await Promise.all([
-            supabase.from('portfolio_photos').select('id, storage_key, width, height, description, position, created_at'),
+            supabase.from('portfolio_photos').select('id, storage_key, width, height, description, featured, position, created_at'),
             supabase.from('portfolio_texts').select('id, title, body, position, created_at'),
         ]);
         if (photoRows.error) throw photoRows.error;
@@ -15,7 +15,9 @@ async function loadPortfolio() {
         if (textRows.error) console.error('Fout bij ophalen portfolioteksten:', textRows.error.message);
 
         const rows = inPortfolioOrder(photoRows.data);
-        const photos = await photoLinks(supabase, rows.map((row) => ({ ...row, image_url: null })));
+        const featured = new Set(rows.filter((row) => row.featured).map((row) => row.id));
+        const links = await photoLinks(supabase, rows.map((row) => ({ ...row, image_url: null })));
+        const photos = links.map((link) => ({ ...link, featured: featured.has(link.id) }));
 
         // Bij elke tekst hoort het aantal foto's dat ervoor komt
         const photoIds = new Set(rows.map((row) => row.id));
@@ -39,5 +41,5 @@ export default async function PortfolioPhotos({ empty = null }: { empty?: React.
     await connection();
 
     const { photos, texts } = await loadPortfolio();
-    return photos.length > 0 ? <PhotoGallery title="Portfolio" photos={photos} texts={texts} /> : empty;
+    return photos.length > 0 ? <PhotoGallery title="Portfolio" photos={photos} texts={texts} mosaic /> : empty;
 }

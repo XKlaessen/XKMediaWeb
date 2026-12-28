@@ -24,6 +24,7 @@ const PRIVATE_ALBUMS = [
     ['Bedrijfsfeest', 20, 15, 3, -5],
 ];
 const PORTFOLIO_COUNT = 18;
+const PORTFOLIO_STARS = [3, 9, 14]; // Nummers van de foto's die groot staan
 // [aantal foto's dat ervoor komt, titel, tekst]
 const PORTFOLIO_TEXTS = [
     [1, 'Mijn focus', 'Voorbeeldtekst. Vertel hier wat je het liefst fotografeert en waar je op let: het licht, de details of de sfeer van een plek. Twee of drie zinnen zijn genoeg.'],
@@ -134,6 +135,7 @@ export async function createContent() {
         const { storage_key, picture } = addPhoto('portfolio', 'portfolio', i);
         tables.portfolio_photos.push({
             id: uuid(`portfolio ${i}`),
+            featured: PORTFOLIO_STARS.includes(i + 1),
             storage_key,
             position: i + 1 + PORTFOLIO_TEXTS.filter(([after]) => after <= i).length,
             created_at: at(now - i * 1000),

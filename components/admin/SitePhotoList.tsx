@@ -39,11 +39,12 @@ interface SitePhotoListProps {
     disabled: boolean;
     empty: string;
     onUploaded: () => Promise<void>;
+    options?: (photo: SitePhoto, number: number) => React.ReactNode; // Extra knoppen per foto
     run: (action: () => Promise<void>, success: string) => Promise<boolean>;
 }
 
 // Foto's toevoegen, beschrijven en verwijderen
-export default function SitePhotoList({ folder, photos, disabled, empty, onUploaded, run }: SitePhotoListProps) {
+export default function SitePhotoList({ folder, photos, disabled, empty, onUploaded, options, run }: SitePhotoListProps) {
     const handleDelete = async (photo: SitePhoto) => {
         await run(async () => {
             // Eerst de bestanden: lukt dat niet, dan blijft de foto staan en kun je het opnieuw proberen
@@ -79,6 +80,7 @@ export default function SitePhotoList({ folder, photos, disabled, empty, onUploa
                                     <p className="p-3 text-xs text-neutral-500">Bestand niet gevonden</p>
                                 )}
                             </div>
+                            {options?.(photo, index + 1)}
                             <PhotoDescription
                                 table={SITE_PHOTOS[folder]}
                                 photoId={photo.id}
