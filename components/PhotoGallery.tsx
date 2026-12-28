@@ -182,8 +182,8 @@ export default function PhotoGallery({ title, photos: allPhotos, favorites, narr
             style={{ '--wide': wide } as React.CSSProperties}
             className={`${textClass} ${wide ? 'lg:[flex:var(--wide)] lg:flex lg:flex-col lg:justify-center' : ''}`}
         >
-            {heading && <h2 className="text-xl font-semibold text-white">{heading}</h2>}
-            <p className="text-neutral-400 leading-relaxed whitespace-pre-line">{body}</p>
+            {heading && <h2 className="text-2xl font-bold text-white">{heading}</h2>}
+            <p className="text-lg text-neutral-200 leading-relaxed whitespace-pre-line">{body}</p>
         </div>
     );
 

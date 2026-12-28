@@ -2,6 +2,7 @@
 
 | Function | Guide |
 | --- | --- |
+| Albums and random photos on the homepage | [homepage-albums.md](homepage-albums.md) |
 | Cover photos on the homepage | [cover-photos.md](cover-photos.md) |
 | Demo with example content | [demo.md](demo.md) |
 | Portfolio photos without an album | [portfolio-photos.md](portfolio-photos.md) |

@@ -15,7 +15,7 @@ The start page of the admin area shows the albums. Every setting has one place.
 
 | Page | What you change there |
 | --- | --- |
-| Homepagina | Photos, star photos, texts between them, title and intro, tab title and Google description |
+| Homepagina | Photos, star photos, texts between them, titles, intro and album button, tab title and Google description |
 | Over mij | Text and photos of the About page |
 | Diensten | The services, and the title and intro of that page |
 | Reviews | The reviews, and the title above them |

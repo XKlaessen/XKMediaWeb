@@ -29,8 +29,8 @@ export default function PortfolioPreview({ items }: { items: PreviewItem[] }) {
                 style={{ flex }}
                 className="min-w-0 flex flex-col justify-center gap-[0.75em] p-[1em] leading-relaxed break-words"
             >
-                {item.title && <p className="font-semibold text-white">{item.title}</p>}
-                <p className="text-neutral-400 whitespace-pre-line">{item.body}</p>
+                {item.title && <p className="text-[1.5em] leading-tight font-bold text-white">{item.title}</p>}
+                <p className="text-[1.125em] text-neutral-200 whitespace-pre-line">{item.body}</p>
             </div>
         );
 

@@ -20,7 +20,7 @@ interface TextGroup {
 export const TEXT_GROUPS = [
     {
         id: 'home',
-        title: 'Titel en tekst bovenaan',
+        title: 'Titels en teksten',
         fields: [
             { key: 'home_title', label: 'Titel', value: 'Verhalen vastgelegd\nin beeld.', maxLength: 150, multiline: true },
             {
@@ -29,6 +29,15 @@ export const TEXT_GROUPS = [
                 value: 'Welkom op mijn portfolio. Een selectie van mijn beste openbare werk op het gebied van landschap, urban en portretfotografie.',
                 maxLength: 1000,
                 multiline: true,
+                optional: true,
+            },
+            { key: 'button_albums', label: 'Knop naar de albums', value: 'Bekijk de albums', maxLength: 40 },
+            { key: 'albums_title', label: 'Titel boven de albums', value: 'Albums', maxLength: 100 },
+            {
+                key: 'picks_title',
+                label: "Titel boven de willekeurige foto's",
+                value: 'Meer uit mijn albums',
+                maxLength: 100,
                 optional: true,
             },
             { key: 'home_tab', label: 'Titel in het browsertabblad en in Google', value: 'XKMedia | Fotografie', maxLength: 100 },

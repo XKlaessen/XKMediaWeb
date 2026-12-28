@@ -37,8 +37,8 @@ const sum = (values: number[]) => values.reduce((total, value) => total + value,
 // Geschatte hoogte van een tekst bij deze breedte
 function textHeight(text: string, width: number) {
     const pixels = Math.max(width * 1000 - 32, 60);
-    const lines = sum(text.split('\n').map((line) => Math.max(1, Math.ceil((line.length * 8) / pixels))));
-    return (lines * 26 + 50) / 1000;
+    const lines = sum(text.split('\n').map((line) => Math.max(1, Math.ceil((line.length * 9) / pixels))));
+    return (lines * 30 + 50) / 1000;
 }
 
 function rowOption(items: MosaicItem[], start: number): { cost: number; block: MosaicBlock } {
