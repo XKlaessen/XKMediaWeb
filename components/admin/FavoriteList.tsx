@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
+import { formatMoment } from '@/lib/moment';
 
 export interface FavoriteListPhoto {
     id: string;
@@ -13,12 +14,13 @@ export interface FavoriteListPhoto {
 
 interface FavoriteListProps {
     photos: FavoriteListPhoto[]; // Alle foto's van het album, niet alleen de favorieten
+    doneAt: string | null; // Wanneer de klant doorgaf klaar te zijn
     enabled: boolean; // Uit: de klant ziet geen hartjes, gemaakte keuzes blijven bewaard
     disabled?: boolean;
     onToggle: (enabled: boolean) => Promise<void>;
 }
 
-export default function FavoriteList({ photos, enabled, disabled, onToggle }: FavoriteListProps) {
+export default function FavoriteList({ photos, doneAt, enabled, disabled, onToggle }: FavoriteListProps) {
     const [message, setMessage] = useState('');
 
     const favorites = photos.filter((photo) => photo.favorite);
@@ -63,6 +65,14 @@ export default function FavoriteList({ photos, enabled, disabled, onToggle }: Fa
                 />
                 De klant kan favorieten kiezen
             </label>
+
+            {(doneAt || enabled) && (
+                <p className="text-sm text-neutral-300">
+                    {doneAt
+                        ? `De klant gaf door klaar te zijn met kiezen op ${formatMoment(doneAt)}.`
+                        : 'De klant gaf nog niet door klaar te zijn met kiezen.'}
+                </p>
+            )}
 
             <p role="status" className="text-sm text-neutral-400">
                 {message}

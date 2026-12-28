@@ -37,8 +37,9 @@ The look is set in `rowsClass` in `components/PhotoGallery.tsx`:
 - `gap-4 md:gap-6`: the space between photos, on phones and on larger screens.
 - `--row`: the height a row aims for. Larger means bigger photos and fewer next to each other.
 
-Albums use the same component with square tiles (`squaresClass`). The rounded corners, border and full-screen viewer are
-shared. The size of each photo is stored at upload, so the page does not jump while loading.
+Albums use the same component and the same rows, so a change here changes both. The size of each photo is stored at
+upload, so the page does not jump while loading. A photo without a stored size gets a cropped square tile; the
+full-screen viewer still shows it whole.
 
 For a logo or other images that rarely change, use the `public/` folder instead.
 
@@ -58,4 +59,4 @@ For a logo or other images that rarely change, use the `public/` folder instead.
 - Visitors get only the smaller versions (up to 2000 pixels), without location or camera data. The originals stay in
   private storage and cannot be downloaded from the site.
 - Deleting a photo also deletes its original from storage. Keep your own copy.
-- Photos have no title or description of their own.
+- Photos have no visible title. For search engines and screen readers, see [photo-descriptions.md](photo-descriptions.md).

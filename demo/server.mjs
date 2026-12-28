@@ -8,10 +8,12 @@ import { createContent } from './content.mjs';
 const SIZES = { original: 2400, web: 2000, thumb: 1200 };
 const USER = { id: randomUUID(), aud: 'authenticated', role: 'authenticated', email: 'demo@example.com', app_metadata: {}, user_metadata: {}, created_at: new Date().toISOString() };
 const DEFAULTS = {
-    albums: () => ({ id: randomUUID(), access_key: randomUUID(), is_public: false, expires_at: null, favorites_enabled: false }),
-    photos: () => ({ id: randomUUID(), image_url: null, storage_key: null, is_cover: false, position: null }),
-    portfolio_photos: () => ({ id: randomUUID(), position: null }),
+    albums: () => ({ id: randomUUID(), access_key: randomUUID(), is_public: false, expires_at: null, favorites_enabled: false, welcome_text: '', last_viewed_at: null, favorites_done_at: null }),
+    photos: () => ({ id: randomUUID(), image_url: null, storage_key: null, is_cover: false, position: null, width: null, height: null, description: '' }),
+    portfolio_photos: () => ({ id: randomUUID(), position: null, description: '' }),
     portfolio_texts: () => ({ id: randomUUID(), title: '', position: null }),
+    services: () => ({ id: randomUUID(), price: '', position: null }),
+    reviews: () => ({ id: randomUUID(), detail: '', position: null }),
     photo_favorites: () => ({}),
 };
 
@@ -53,7 +55,10 @@ export async function startServer(port) {
             photo_favorites: tables.photo_favorites.filter((row) => own.has(row.photo_id)),
             portfolio_photos: tables.portfolio_photos,
             portfolio_texts: tables.portfolio_texts,
+            services: tables.services,
+            reviews: tables.reviews,
             own,
+            clientAlbum: albums.find((album) => !album.is_public && byKey(album)),
         };
     }
 
@@ -93,6 +98,18 @@ export async function startServer(port) {
                 return cover ? [{ album_id: album.id, id: cover.id, image_url: null, storage_key: cover.storage_key }] : [];
             });
         }
+        if (name === 'record_album_view') {
+            if (view.clientAlbum) view.clientAlbum.last_viewed_at = new Date().toISOString();
+            return null;
+        }
+        if (name === 'finish_favorites') {
+            const album = view.clientAlbum;
+            const count = view.photo_favorites.filter((row) => view.own?.has(row.photo_id)).length;
+            if (!album?.favorites_enabled || count === 0) return null;
+            const notify = !(Date.parse(album.favorites_done_at) > Date.now() - 10 * 60 * 1000);
+            if (notify) album.favorites_done_at = new Date().toISOString();
+            return { count, notify };
+        }
         if (!view.admin) return undefined;
         if (name === 'set_album_cover') {
             for (const photo of tables.photos) if (photo.album_id === body.p_album_id) photo.is_cover = photo.id === body.p_photo_id;
@@ -101,6 +118,8 @@ export async function startServer(port) {
         const rows = {
             set_photo_order: tables.photos,
             set_portfolio_order: [...tables.portfolio_photos, ...tables.portfolio_texts],
+            set_service_order: tables.services,
+            set_review_order: tables.reviews,
         }[name];
         if (!rows) return undefined;
         const ids = body.p_ids ?? body.p_photo_ids;

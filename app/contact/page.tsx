@@ -3,11 +3,15 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { connection } from 'next/server';
 import ContactForm from '@/components/ContactForm';
+import Footer from '@/components/Footer';
 import Navbar from '@/components/Navbar';
 import { CONTACT_EMAIL, canSendEmail } from '@/lib/email';
+import { showPrivacyLink } from '@/lib/privacy';
 
 export const metadata: Metadata = {
     title: 'Contact',
+    description: 'Stel je vraag over een shoot of een samenwerking aan XK Media.',
+    alternates: { canonical: '/contact' },
 };
 
 export default async function ContactPage() {
@@ -24,7 +28,7 @@ export default async function ContactPage() {
                     Heb je een vraag over een shoot of wil je samenwerken? Stuur gerust een bericht!
                 </p>
 
-                <ContactForm email={CONTACT_EMAIL} canSend={canSendEmail()} />
+                <ContactForm email={CONTACT_EMAIL} canSend={canSendEmail()} privacyLink={showPrivacyLink} />
 
                 <p className="mt-6 text-sm text-neutral-400">
                     Liever rechtstreeks mailen?{' '}
@@ -43,6 +47,8 @@ export default async function ContactPage() {
                     </Link>
                 </div>
             </main>
+
+            <Footer />
         </div>
     );
 }

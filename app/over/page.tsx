@@ -1,9 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import Footer from '@/components/Footer';
 import Navbar from '@/components/Navbar';
 
 export const metadata: Metadata = {
     title: 'Over mij',
+    description: 'XK Media fotografeert landschappen, urban scènes en portretten.',
+    alternates: { canonical: '/over' },
 };
 
 export default function AboutPage() {
@@ -39,6 +42,8 @@ export default function AboutPage() {
                     </Link>
                 </div>
             </main>
+
+            <Footer />
         </div>
     );
 }

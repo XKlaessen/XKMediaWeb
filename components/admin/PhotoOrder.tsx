@@ -6,9 +6,16 @@ import Image from 'next/image';
 import { PORTFOLIO } from '@/lib/portfolio';
 import { supabase } from '@/lib/supabase-browser';
 
+// Lijsten die geen album zijn: hun databasefunctie, en hoe de items heten in een foutmelding
+const LISTS: Record<string, { save: string; items: string }> = {
+    [PORTFOLIO]: { save: 'set_portfolio_order', items: "foto's" },
+    services: { save: 'set_service_order', items: 'diensten' },
+    reviews: { save: 'set_review_order', items: 'reviews' },
+};
+
 interface PhotoOrderProps {
-    albumId: string;
-    // Een item met text is een tekst in plaats van een foto (alleen bij het portfolio)
+    albumId: string; // of een naam uit LISTS
+    // Een item met text is een tekst in plaats van een foto
     photos: { id: string; thumb: string | null; resized: boolean; text?: string }[];
     disabled?: boolean;
     onSaved: () => Promise<void>;
@@ -124,16 +131,17 @@ export default function PhotoOrder({ albumId, photos, disabled = false, onSaved 
         if (locked) return;
         setSaving(true);
         announce('Volgorde opslaan...');
+        const list = LISTS[albumId];
         try {
             const { data, error } =
-                albumId === PORTFOLIO
-                    ? await supabase.rpc('set_portfolio_order', { p_ids: ids })
+                list
+                    ? await supabase.rpc(list.save, { p_ids: ids })
                     : await supabase.rpc('set_photo_order', { p_album_id: albumId, p_photo_ids: ids });
             if (error) throw error;
             if (data !== ids.length) {
                 // Waarschijnlijk is er elders een foto verwijderd. Met een verse lijst lukt opnieuw opslaan wel.
                 await onSaved();
-                throw new Error("niet alle foto's zijn bijgewerkt. Controleer de volgorde en sla opnieuw op");
+                throw new Error(`niet alle ${list?.items ?? "foto's"} zijn bijgewerkt. Controleer de volgorde en sla opnieuw op`);
             }
             await onSaved();
             announce('Volgorde opgeslagen.');

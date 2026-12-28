@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import FavoriteButton from '@/components/FavoriteButton';
+import { trackFavoriteSave } from '@/lib/favorite-saves';
 import { supabaseForAlbumKey } from '@/lib/supabase';
 
 export interface GalleryPhoto {
@@ -11,7 +12,8 @@ export interface GalleryPhoto {
     thumb: string;
     resized: boolean;
     downloadHref?: string; // Alleen bij privéalbums
-    ratio?: number; // Breedte gedeeld door hoogte; dan komt de foto volledig in beeld in plaats van vierkant
+    ratio?: number; // Breedte gedeeld door hoogte; zonder ratio is de foto in het overzicht vierkant bijgesneden
+    description?: string; // Voor zoekmachines en schermlezers; mag leeg zijn
 }
 
 export interface GalleryText {
@@ -25,17 +27,16 @@ interface PhotoGalleryProps {
     title: string;
     photos: GalleryPhoto[];
     favorites?: { albumKey: string; photoIds: string[] }; // Alleen bij privéalbums
-    texts?: GalleryText[]; // Tekst tussen de foto's; alleen voor foto's met een ratio
+    texts?: GalleryText[]; // Tekst tussen de foto's
 }
 
-// Foto's met een ratio vullen samen rijen over de volle breedte, elk in hun eigen vorm. --row is de
+// De foto's vullen samen rijen over de volle breedte, elk in hun eigen vorm. --row is de
 // hoogte waar een rij naar streeft: groter betekent minder foto's naast elkaar. gap is de tussenruimte.
 // Het lege vak achteraan voorkomt dat een onvolledige laatste rij op grote schermen wordt uitgerekt.
 const rowsClass =
     'flex flex-wrap items-center gap-4 md:gap-6 [--row:11rem] sm:[--row:12rem] lg:[--row:18rem] sm:after:content-[""] sm:after:grow-[100000]';
 // Een tekst neemt de plaats in van een liggende foto; op een telefoon de volle breedte
 const textClass = 'basis-full sm:basis-[max(17rem,calc(1.3*var(--row)))] grow-[130] min-w-0 py-4 sm:px-4 space-y-3';
-const squaresClass = 'grid grid-cols-1 md:grid-cols-3 gap-6';
 
 const SWIPE_DISTANCE = 50;
 
@@ -82,7 +83,7 @@ export default function PhotoGallery({ title, photos: allPhotos, favorites, text
     const dialog = useRef<HTMLDialogElement>(null);
     const touchStart = useRef<{ x: number; y: number } | null>(null);
     // Het nummer hoort bij het hele album en blijft dus gelijk als het filter aanstaat
-    const numbered = allPhotos.map((item, index) => ({ ...item, number: index + 1 }));
+    const numbered = allPhotos.map((item, index) => ({ ...item, number: index + 1, ratio: item.ratio ?? 1 }));
     const photos = filter ? numbered.filter((item) => filter.has(item.id)) : numbered;
     const favoriteCount = allPhotos.filter((item) => favoriteIds.has(item.id)).length;
     const isOpen = current !== null;
@@ -192,28 +193,29 @@ export default function PhotoGallery({ title, photos: allPhotos, favorites, text
                 </div>
             )}
 
-            <ul className={photos.some((item) => item.ratio) ? rowsClass : squaresClass}>
+            <ul className={rowsClass}>
                 {textsAfter(0)}
                 {photos.map((item, index) => (
                     <Fragment key={item.id}>
                         <li
                             className="relative"
                             // Maal 100, want met een totaal onder 1 vult een staande foto alleen de rij niet
-                            style={item.ratio ? { flex: `${item.ratio * 100} 1 calc(${item.ratio} * var(--row))` } : undefined}
+                            style={{ flex: `${item.ratio * 100} 1 calc(${item.ratio} * var(--row))` }}
                         >
                             <button
                                 type="button"
                                 onClick={() => show(index)}
-                                aria-label={`Bekijk foto ${item.number} van ${allPhotos.length} op volledig scherm`}
-                                style={{ aspectRatio: item.ratio ?? 1 }}
+                                // Dit label vervangt voor schermlezers de alt-tekst, dus de beschrijving hoort er ook in
+                                aria-label={`Bekijk foto ${item.number} van ${allPhotos.length} op volledig scherm${item.description ? `: ${item.description}` : ''}`}
+                                style={{ aspectRatio: item.ratio }}
                                 className="group relative block w-full rounded-xl overflow-hidden bg-neutral-900 border border-neutral-800 shadow-lg cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
                             >
                                 <Image
                                     src={item.thumb}
                                     unoptimized={item.resized}
-                                    alt=""
+                                    alt={item.description ?? ''}
                                     fill
-                                    sizes="(min-width: 1280px) 400px, (min-width: 768px) 33vw, 100vw"
+                                    sizes="(min-width: 1280px) 620px, (min-width: 640px) 50vw, 100vw"
                                     className="object-cover group-hover:scale-105 transition-transform duration-300"
                                 />
                             </button>
@@ -221,7 +223,7 @@ export default function PhotoGallery({ title, photos: allPhotos, favorites, text
                                 <FavoriteButton
                                     number={item.number}
                                     active={favoriteIds.has(item.id)}
-                                    onToggle={() => toggleFavorite(item)}
+                                    onToggle={() => trackFavoriteSave(toggleFavorite(item))}
                                     className={`${controlClass} absolute right-3 top-3 w-11 h-11 text-xl`}
                                 />
                             )}
@@ -263,7 +265,7 @@ export default function PhotoGallery({ title, photos: allPhotos, favorites, text
                                     <FavoriteButton
                                         number={photo.number}
                                         active={favoriteIds.has(photo.id)}
-                                        onToggle={() => toggleFavorite(photo)}
+                                        onToggle={() => trackFavoriteSave(toggleFavorite(photo))}
                                         className={`${controlClass} px-4 py-2 text-sm`}
                                     >
                                         {' '}
@@ -303,7 +305,7 @@ export default function PhotoGallery({ title, photos: allPhotos, favorites, text
                                 key={photo.id}
                                 src={photo.src}
                                 unoptimized={photo.resized}
-                                alt={`${title}, foto ${photo.number}`}
+                                alt={photo.description || `${title}, foto ${photo.number}`}
                                 fill
                                 sizes="100vw"
                                 loading="eager"

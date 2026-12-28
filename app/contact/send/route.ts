@@ -1,6 +1,7 @@
 // Ontvangt het contactformulier en stuurt het bericht door als e-mail
 import type { NextRequest } from 'next/server';
 import { canSendEmail, sendContactMessage, singleLine } from '@/lib/email';
+import { sameOrigin } from '@/lib/same-origin';
 
 const MAX_BODY = 20_000;
 const MAX_NAME = 100;
@@ -34,13 +35,6 @@ const clientIp = (request: NextRequest) =>
     request.headers.get('x-nf-client-connection-ip') ??
     request.headers.get('x-forwarded-for')?.split(',')[0].trim() ??
     'onbekend';
-
-// Browsers sturen Origin altijd mee bij een POST, dus zonder is het geen gewone bezoeker
-function sameOrigin(request: NextRequest) {
-    const origin = request.headers.get('origin');
-    const host = request.headers.get('x-forwarded-host') ?? request.headers.get('host');
-    return origin !== null && host !== null && URL.canParse(origin) && new URL(origin).host === host;
-}
 
 export async function POST(request: NextRequest) {
     if (!sameOrigin(request)) return refuse('geen toegang', 403);

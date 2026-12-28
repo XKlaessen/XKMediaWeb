@@ -52,7 +52,21 @@ export async function albumMetadata(slug: string, key: string | string[] | undef
 
 const noImage = () => new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
 
-// Geeft de voorbeeldfoto van een openbaar album, of zonder slug die van het nieuwste album met een omslagfoto.
+// De eerste foto van het portfolio, in dezelfde volgorde als op de homepagina
+async function firstPortfolioPhoto() {
+    const { data, error } = await supabase
+        .from('portfolio_photos')
+        .select('id, storage_key')
+        .order('position', { ascending: true, nullsFirst: true })
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+    if (error) console.error('Fout bij ophalen portfoliofoto voor voorbeeldfoto:', error.message);
+    return data ? { id: data.id, image_url: null, storage_key: data.storage_key } : undefined;
+}
+
+// Geeft de voorbeeldfoto van een openbaar album. Zonder slug is dat die van het nieuwste album met een
+// omslagfoto, of anders de eerste portfoliofoto.
 // We sturen het bestand zelf en geen doorverwijzing: niet elke app volgt die, en opslaglinks verlopen.
 export async function previewResponse(slug?: string): Promise<Response> {
     // Zonder klantsleutel, dus een privéalbum kan hier nooit uitkomen
@@ -65,10 +79,11 @@ export async function previewResponse(slug?: string): Promise<Response> {
 
     const byAlbum = new Map(covers.map((cover) => [cover.album_id, cover]));
     const cover = albums?.map(({ id }) => byAlbum.get(id)).find((found) => found !== undefined);
-    if (!cover) return noImage();
+    const photo = cover ?? (slug === undefined ? await firstPortfolioPhoto() : undefined);
+    if (!photo) return noImage();
 
     try {
-        const [link] = await photoLinks(supabase, [cover], true);
+        const [link] = await photoLinks(supabase, [photo], true);
         const file = await fetch(link.thumb, { cache: 'no-store' });
         if (!file.ok) throw new Error(`opslag gaf status ${file.status}`);
 

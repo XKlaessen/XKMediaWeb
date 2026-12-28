@@ -5,8 +5,11 @@ import { photoLinks } from '@/lib/photo-links';
 import { supabaseForAlbumKey } from '@/lib/supabase';
 import { notFound } from 'next/navigation';
 import AlbumDownload from '@/components/AlbumDownload';
+import FinishFavorites from '@/components/FinishFavorites';
+import Footer from '@/components/Footer';
 import Navbar from '@/components/Navbar';
 import PhotoGallery from '@/components/PhotoGallery';
+import RecordView from '@/components/RecordView';
 
 interface PageProps {
     params: Promise<{ slug: string }>;
@@ -71,6 +74,7 @@ export default async function AlbumDetailPage({ params, searchParams }: PageProp
     return (
         <div className="min-h-screen bg-neutral-950 text-neutral-100 selection:bg-neutral-800">
             <Navbar />
+            {!album.is_public && <RecordView albumKey={String(key)} />}
 
             <main className="max-w-7xl mx-auto px-6 py-16">
                 {/* Album Titel */}
@@ -81,6 +85,11 @@ export default async function AlbumDetailPage({ params, searchParams }: PageProp
                     <p className="text-neutral-400">
                         {album.is_public ? "Openbaar portfolio album" : "Exclusief klantenalbum"}
                     </p>
+                    {!album.is_public && album.welcome_text && (
+                        <p className="mt-6 max-w-2xl mx-auto text-neutral-300 leading-relaxed whitespace-pre-line break-words">
+                            {album.welcome_text}
+                        </p>
+                    )}
                     {downloadHrefs.length > 0 && <AlbumDownload name={slug} hrefs={downloadHrefs} />}
                 </div>
 
@@ -92,6 +101,7 @@ export default async function AlbumDetailPage({ params, searchParams }: PageProp
                                 De favorieten konden niet worden geladen. Vernieuw de pagina.
                             </p>
                         )}
+                        {favoriteRows && <FinishFavorites slug={slug} albumKey={String(key)} />}
                         <PhotoGallery
                             title={album.title}
                             photos={photos}
@@ -109,10 +119,7 @@ export default async function AlbumDetailPage({ params, searchParams }: PageProp
                 )}
             </main>
 
-            {/* Footer */}
-            <footer className="border-t border-neutral-900 mt-28 py-12 text-center text-sm text-neutral-500">
-                <p>&copy; {new Date().getFullYear()} XK Media. Alle rechten voorbehouden.</p>
-            </footer>
+            <Footer />
         </div>
     );
 }

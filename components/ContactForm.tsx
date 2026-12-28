@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 
 const inputClass =
     'w-full bg-neutral-950 border border-neutral-800 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-neutral-600';
@@ -16,9 +17,15 @@ const statusText: Record<Status, string> = {
     failed: 'Je bericht is niet verstuurd. Probeer het later opnieuw of mail naar het adres hieronder.',
 };
 
+interface ContactFormProps {
+    email: string;
+    canSend: boolean;
+    privacyLink: boolean; // Pas als de privacypagina af is
+}
+
 // Met canSend verstuurt de website het bericht zelf. Zonder die instelling opent het
 // formulier het e-mailprogramma van de bezoeker, die het bericht dan zelf verstuurt.
-export default function ContactForm({ email, canSend }: { email: string; canSend: boolean }) {
+export default function ContactForm({ email, canSend, privacyLink }: ContactFormProps) {
     const [name, setName] = useState('');
     const [sender, setSender] = useState('');
     const [message, setMessage] = useState('');
@@ -119,6 +126,14 @@ export default function ContactForm({ email, canSend }: { email: string; canSend
                         onChange={(e) => setWebsite(e.target.value)}
                     />
                 </div>
+            )}
+            {/* Een nieuw tabblad, zodat een half getypt bericht niet verloren gaat */}
+            {privacyLink && (
+                <p className="text-sm text-neutral-400">
+                    <Link href="/privacy" target="_blank" className="text-white underline underline-offset-4">
+                        Wat gebeurt er met je gegevens? (nieuw tabblad)
+                    </Link>
+                </p>
             )}
             <button
                 type="submit"

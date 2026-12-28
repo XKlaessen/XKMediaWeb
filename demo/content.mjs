@@ -31,6 +31,19 @@ const PORTFOLIO_TEXTS = [
     [11, 'Samenwerken', 'Voorbeeldtekst. Vertel hier voor welke opdrachten mensen bij je terechtkunnen en wat ze mogen verwachten.'],
 ];
 
+// [naam, omschrijving, tekst]
+const REVIEWS = [
+    ['Voorbeeldnaam A', 'Huwelijk', 'Voorbeeldreview. Hier komt een echte reactie van een klant, bijvoorbeeld over de sfeer op de dag zelf en het resultaat.'],
+    ['Voorbeeldnaam B', 'Familieshoot', 'Voorbeeldreview. Een korte reactie van twee zinnen is genoeg.'],
+    ['Voorbeeldnaam C', '', 'Voorbeeldreview zonder omschrijving onder de naam.'],
+];
+// [titel, prijs, tekst]
+const SERVICES = [
+    ['Portretshoot', 'vanaf € 000', 'Voorbeeldtekst. Vertel hier hoelang een shoot duurt, waar hij plaatsvindt en hoeveel foto\'s de klant krijgt.'],
+    ['Huwelijk', 'prijs op aanvraag', 'Voorbeeldtekst. Leg hier uit welke momenten van de dag je vastlegt en wanneer de foto\'s klaar zijn.'],
+    ['Bedrijfsfoto\'s', '', 'Voorbeeldtekst zonder prijs.'],
+];
+
 // Vaste id's, zodat links na een herstart blijven werken
 const uuid = (text) =>
     createHash('sha256').update(text).digest('hex').replace(/^(.{8})(.{4})(.{4})(.{4})(.{12}).*$/, '$1-$2-$3-$4-$5');
@@ -69,7 +82,7 @@ async function loadPictures() {
 export async function createContent() {
     const pictures = await loadPictures();
     const pictureByKey = new Map();
-    const tables = { albums: [], photos: [], photo_favorites: [], portfolio_photos: [], portfolio_texts: [] };
+    const tables = { albums: [], photos: [], photo_favorites: [], portfolio_photos: [], portfolio_texts: [], services: [], reviews: [] };
     const now = Date.now();
     const at = (time) => new Date(time).toISOString();
 
@@ -89,17 +102,23 @@ export async function createContent() {
             access_key: uuid(`sleutel ${title}`),
             is_public,
             favorites_enabled: favorites > 0,
+            welcome_text: number === PUBLIC_ALBUMS.length ? 'Voorbeeldtekst. Bedankt voor de fijne dag!\nVeel plezier met de foto\'s.' : '',
+            last_viewed_at: null,
+            favorites_done_at: null,
             expires_at: days === null ? null : at(now + days * DAY),
             created_at: at(now - number * DAY),
         });
         for (let i = 0; i < count; i++) {
-            const { storage_key } = addPhoto(id, title, first - 1 + i);
+            const { storage_key, picture } = addPhoto(id, title, first - 1 + i);
             const photo = uuid(`foto ${title} ${i}`);
             tables.photos.push({
                 id: photo,
                 album_id: id,
                 image_url: null,
                 storage_key,
+                width: picture.area.width,
+                height: picture.area.height,
+                description: '',
                 is_cover: false,
                 position: i + 1,
                 created_at: at(now - i * 1000),
@@ -119,6 +138,7 @@ export async function createContent() {
             created_at: at(now - i * 1000),
             width: picture.area.width,
             height: picture.area.height,
+            description: '',
         });
     }
     PORTFOLIO_TEXTS.forEach(([after, title, body], i) =>
@@ -129,6 +149,12 @@ export async function createContent() {
             position: after + i + 1,
             created_at: at(now),
         }),
+    );
+    REVIEWS.forEach(([author, detail, body], i) =>
+        tables.reviews.push({ id: uuid(`review ${author}`), author, detail, body, position: i + 1, created_at: at(now) }),
+    );
+    SERVICES.forEach(([title, price, body], i) =>
+        tables.services.push({ id: uuid(`dienst ${title}`), title, price, body, position: i + 1, created_at: at(now) }),
     );
     return { tables, pictureByKey };
 }

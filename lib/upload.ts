@@ -78,7 +78,7 @@ export async function uploadPhoto(albumId: string, file: File) {
         const { error } =
             albumId === PORTFOLIO
                 ? await supabase.from('portfolio_photos').insert({ storage_key: target.key, width, height })
-                : await supabase.from('photos').insert({ album_id: albumId, storage_key: target.key });
+                : await supabase.from('photos').insert({ album_id: albumId, storage_key: target.key, width, height });
         if (error) throw error;
     } catch (error) {
         // Laat geen losse bestanden achter

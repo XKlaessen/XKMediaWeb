@@ -12,6 +12,10 @@
 | Forgot password | [forgot-password.md](forgot-password.md) |
 | Contact form | [contact-form.md](contact-form.md) |
 | Link previews when sharing | [link-previews.md](link-previews.md) |
+| Welcome text, last viewed and "done choosing" | [client-signals.md](client-signals.md) |
+| Photo descriptions | [photo-descriptions.md](photo-descriptions.md) |
+| Services and reviews | [services-and-reviews.md](services-and-reviews.md) |
+| Google basics | [google.md](google.md) |
+| Privacy page | [privacy-page.md](privacy-page.md) |
 
-The database changes for these functions are in
-`supabase/migrations/20261228165621_covers_order_expiry_favorites.sql`.
+The database changes are in `supabase/migrations/`.

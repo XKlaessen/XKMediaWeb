@@ -1,11 +1,18 @@
 // src/app/page.tsx
+import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { connection } from 'next/server';
+import Footer from '@/components/Footer';
 import Navbar from '@/components/Navbar';
 import PortfolioPhotos from '@/components/PortfolioPhotos';
+import Reviews from '@/components/Reviews';
 import { photoLinks, type PhotoLinks } from '@/lib/photo-links';
 import { supabase } from '@/lib/supabase';
+
+export const metadata: Metadata = {
+    alternates: { canonical: '/' },
+};
 
 // Omslagfoto per album-id. Lukt dit niet, dan toont de homepagina gewoon de tegels zonder foto.
 async function albumCovers(): Promise<Map<string, PhotoLinks>> {
@@ -102,12 +109,11 @@ export default async function Home() {
                         );
                     })}
                 </div>
+
+                <Reviews />
             </main>
 
-            {/* Footer */}
-            <footer className="border-t border-neutral-900 mt-28 py-12 text-center text-sm text-neutral-500">
-                <p>&copy; {new Date().getFullYear()} XK Media. Alle rechten voorbehouden.</p>
-            </footer>
+            <Footer />
         </div>
     );
 }

@@ -5,17 +5,20 @@ description and photo.
 
 | Shared link | Title | Photo |
 | --- | --- | --- |
-| Home, Over, Contact | That page's own title | Cover of the newest public album that has a usable cover |
+| Home, Over, Contact and other general pages | That page's own title | Cover of the newest public album that has a usable cover; without one, the first portfolio photo |
 | Public album | Album title | Cover of that album |
 | Private album, correct link | Album title only | Never |
 | Unknown album, wrong or expired key | Generic site title | Never |
 
-The description is always the site description from `app/layout.tsx`. Private albums also ask search engines not to index them.
+The description is the page's own description if it has one (Over, Contact, Privacy), otherwise the site description from
+`app/layout.tsx`. Private albums also ask search engines not to index them.
 Anyone who can read a private link in a chat can also open the album, so the link itself remains the secret.
 
 ## Using it
 
 There is nothing to switch on. The photo is the cover chosen for the album, or its first photo if none was chosen.
+The portfolio photo is the first one in the order set in the dashboard. If there is no usable album cover or portfolio photo,
+the preview has no photo.
 It uses the existing Supabase and R2 settings.
 
 ## Checking it
@@ -33,8 +36,9 @@ Do not paste private album links into these tools: the link contains the key.
 
 ## Timing
 
-- The site and browsers may keep a preview photo for 10 minutes. After an album becomes private or is deleted, or its cover
-  changes, the old photo can still be served for that long. Change `CACHE_SECONDS` in `lib/album-metadata.ts` to adjust it.
+- The site and browsers may keep a preview photo for 10 minutes. After an album becomes private or is deleted, its cover
+  changes, or a portfolio photo is removed or moved, the old photo can still be served for that long. Change `CACHE_SECONDS` in
+  `lib/album-metadata.ts` to adjust it.
 - Apps keep their own copies, often much longer, and messages already sent keep their preview. The site cannot recall those.
 
 ## Limits
@@ -54,7 +58,7 @@ The files are small and cached for 10 minutes. They do count toward Netlify's ba
 ## Files
 
 - `app/layout.tsx`: site address, title, description and default preview.
-- `lib/album-metadata.ts`: album title and photo rules, cover choice and caching.
+- `lib/album-metadata.ts`: album title and photo rules, cover choice, portfolio fallback and caching.
 - `app/preview/route.ts` and `app/albums/[slug]/preview/route.ts`: the fixed photo addresses.
 - `app/albums/[slug]/page.tsx`: calls `albumMetadata` from its `generateMetadata`.
 

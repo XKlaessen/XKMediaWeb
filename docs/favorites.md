@@ -21,11 +21,14 @@ reload.
 - The selection is made when the filter is switched on. A photo that is unmarked while filtering stays visible until
   the filter is switched off and on again, so nothing moves under the client's finger and the choice can be undone.
 - A click shows immediately and is saved in the background. If saving fails, the heart goes back and a message appears.
+- A short line explains the hearts, with a button to tell the owner the choice is finished. See
+  [client-signals.md](client-signals.md).
 - Public albums have no favourite controls.
 
 ## For the owner
 
-`FavoriteList` shows the number of favourites, their thumbnails and their photo numbers.
+`FavoriteList` shows the number of favourites, their thumbnails and their photo numbers, and when the client said they
+were done choosing.
 "Nummers kopiëren" copies the numbers as text, for example `003, 012`.
 
 The numbers match the file names in the whole-album zip (`album-003.jpg`). They follow the album order, so they change
@@ -43,6 +46,7 @@ The `photo_favorites` table and its access rules come from
 | --- | --- |
 | `app/albums/[slug]/page.tsx` | Loads the favourites on the server, for private albums only |
 | `components/PhotoGallery.tsx` | Saving, filter and messages; markup of the grid, filter button and viewer |
+| `components/FinishFavorites.tsx` | The explanation and the "done choosing" button |
 | `components/FavoriteButton.tsx` | Markup of the heart button; its classes are passed in by `PhotoGallery` |
 | `components/admin/FavoriteList.tsx` | The owner's list: markup and the copy button |
 
@@ -57,5 +61,5 @@ photos whose file is missing (`thumb` is null), because those are not in the cli
 - The list does not record who chose a photo.
 - Favourites cannot be changed once the client link has expired or been replaced. The saved choices remain for the owner.
 - Deleting a photo also deletes its favourite.
-- The client cannot send a note or a "finished" signal with the selection.
+- The client cannot send a note with the selection.
 - If the favourites cannot be loaded, the album still works but shows a message and no heart buttons.

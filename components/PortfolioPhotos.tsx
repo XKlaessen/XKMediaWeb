@@ -7,7 +7,7 @@ import { supabase } from '@/lib/supabase';
 async function loadPortfolio() {
     try {
         const [photoRows, textRows] = await Promise.all([
-            supabase.from('portfolio_photos').select('id, storage_key, width, height, position, created_at'),
+            supabase.from('portfolio_photos').select('id, storage_key, width, height, description, position, created_at'),
             supabase.from('portfolio_texts').select('id, title, body, position, created_at'),
         ]);
         if (photoRows.error) throw photoRows.error;
@@ -15,8 +15,7 @@ async function loadPortfolio() {
         if (textRows.error) console.error('Fout bij ophalen portfolioteksten:', textRows.error.message);
 
         const rows = inPortfolioOrder(photoRows.data);
-        const ratios = new Map(rows.map((row) => [row.id, row.width / row.height]));
-        const links = await photoLinks(supabase, rows.map((row) => ({ ...row, image_url: null })), true);
+        const photos = await photoLinks(supabase, rows.map((row) => ({ ...row, image_url: null })), true);
 
         // Bij elke tekst hoort het aantal foto's dat ervoor komt
         const photoIds = new Set(rows.map((row) => row.id));
@@ -25,7 +24,7 @@ async function loadPortfolio() {
             if (photoIds.has(item.id)) after++;
             return 'body' in item ? [{ id: item.id, title: item.title, body: item.body, after }] : [];
         });
-        return { photos: links.map((link) => ({ ...link, ratio: ratios.get(link.id) })), texts };
+        return { photos, texts };
     } catch (error) {
         const reason = error && typeof error === 'object' && 'message' in error ? error.message : 'onbekende fout';
         console.error("Fout bij ophalen portfoliofoto's:", reason);

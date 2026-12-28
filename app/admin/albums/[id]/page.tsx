@@ -8,9 +8,12 @@ import CopyLinkButton from '@/components/admin/CopyLinkButton';
 import CoverButton from '@/components/admin/CoverButton';
 import ExpirySetting from '@/components/admin/ExpirySetting';
 import FavoriteList from '@/components/admin/FavoriteList';
+import PhotoDescription from '@/components/admin/PhotoDescription';
 import PhotoOrder from '@/components/admin/PhotoOrder';
+import WelcomeText from '@/components/admin/WelcomeText';
 import ConfirmButton from '@/components/ConfirmButton';
 import PhotoUpload from '@/components/PhotoUpload';
+import { formatMoment } from '@/lib/moment';
 import { deleteAlbum, deletePhotos, isPublicFile } from '@/lib/photos';
 import { supabase } from '@/lib/supabase-browser';
 import { removeStoredFiles } from '@/lib/upload';
@@ -23,6 +26,9 @@ interface Album {
     is_public: boolean;
     expires_at: string | null;
     favorites_enabled: boolean;
+    welcome_text: string;
+    last_viewed_at: string | null; // Laatst geopend via de klantenlink
+    favorites_done_at: string | null; // De klant gaf door klaar te zijn met kiezen
 }
 
 interface Photo {
@@ -33,14 +39,19 @@ interface Photo {
     resized: boolean;
     is_cover: boolean;
     favorite: boolean;
+    description: string;
 }
 
 async function loadAlbum(id: string): Promise<{ album: Album; photos: Photo[] } | null> {
     const [{ data: album }, { data: rows }, { data: favorites }, links] = await Promise.all([
-        supabase.from('albums').select('id, title, slug, access_key, is_public, expires_at, favorites_enabled').eq('id', id).maybeSingle(),
+        supabase
+            .from('albums')
+            .select('id, title, slug, access_key, is_public, expires_at, favorites_enabled, welcome_text, last_viewed_at, favorites_done_at')
+            .eq('id', id)
+            .maybeSingle(),
         supabase
             .from('photos')
-            .select('id, image_url, storage_key, is_cover')
+            .select('id, image_url, storage_key, is_cover, description')
             .eq('album_id', id)
             .order('position', { ascending: true, nullsFirst: true })
             .order('created_at', { ascending: false }),
@@ -123,14 +134,32 @@ export default function ManageAlbumPage() {
     };
 
     // Zolang een album openbaar is, kan iedereen de sleutel opvragen. Daarom krijgt het
-    // een nieuwe sleutel zodra het privé wordt. Een oude verloopdatum geldt niet voor die nieuwe link.
+    // een nieuwe sleutel zodra het privé wordt. De oude verloopdatum en wat de klant met de oude link
+    // deed, gelden niet voor die nieuwe link.
     const handleVisibility = () =>
         album?.is_public
             ? run(
-                  () => updateAlbum({ is_public: false, access_key: crypto.randomUUID(), expires_at: null }),
+                  () =>
+                      updateAlbum({
+                          is_public: false,
+                          access_key: crypto.randomUUID(),
+                          expires_at: null,
+                          last_viewed_at: null,
+                          favorites_done_at: null,
+                      }),
                   'Het album is nu privé en heeft een nieuwe klantenlink.',
               )
-            : run(() => updateAlbum({ is_public: true }), 'Het album is nu openbaar.');
+            : run(
+                  // Van een openbaar album kan iedereen alle gegevens opvragen, dus wat voor de klant was gaat weg
+                  () =>
+                      updateAlbum({
+                          is_public: true,
+                          welcome_text: '',
+                          last_viewed_at: null,
+                          favorites_done_at: null,
+                      }),
+                  'Het album is nu openbaar.',
+              );
 
     const handleDeleteAlbum = async () => {
         setBusy(true);
@@ -211,6 +240,7 @@ export default function ManageAlbumPage() {
                             {album.is_public
                                 ? 'Iedereen ziet dit album op de homepagina. Maak je het privé, dan krijgt het een nieuwe klantenlink en werkt een eerdere klantenlink niet meer.'
                                 : 'Alleen wie de klantenlink heeft, ziet dit album. Maak je het openbaar, dan komt het op de homepagina.'}
+                            {album.welcome_text && ' De welkomsttekst wordt dan gewist.'}
                         </p>
                         {exposedFiles > 0 && (
                             <p className="text-sm text-amber-300">
@@ -238,6 +268,13 @@ export default function ManageAlbumPage() {
                             </a>
                             {!album.is_public && <CopyLinkButton slug={album.slug} accessKey={album.access_key} />}
                         </div>
+                        {!album.is_public && (
+                            <p className="text-sm text-neutral-300">
+                                {album.last_viewed_at
+                                    ? `Laatst bekeken door de klant op ${formatMoment(album.last_viewed_at)}.`
+                                    : 'Nog niet bekeken door de klant.'}
+                            </p>
+                        )}
                     </div>
 
                     {!album.is_public && (
@@ -248,6 +285,19 @@ export default function ManageAlbumPage() {
                                 run(
                                     () => updateAlbum({ expires_at }),
                                     expires_at ? 'Verloopdatum opgeslagen.' : 'Verloopdatum verwijderd.',
+                                )
+                            }
+                        />
+                    )}
+
+                    {!album.is_public && (
+                        <WelcomeText
+                            text={album.welcome_text}
+                            disabled={busy}
+                            onSave={(welcome_text) =>
+                                run(
+                                    () => updateAlbum({ welcome_text }),
+                                    welcome_text ? 'Welkomsttekst opgeslagen.' : 'Welkomsttekst verwijderd.',
                                 )
                             }
                         />
@@ -283,6 +333,12 @@ export default function ManageAlbumPage() {
                                             <p className="p-3 text-xs text-neutral-500">Bestand niet gevonden</p>
                                         )}
                                     </div>
+                                    <PhotoDescription
+                                        table="photos"
+                                        photoId={photo.id}
+                                        number={index + 1}
+                                        description={photo.description}
+                                    />
                                     <div className="flex flex-wrap items-start gap-2">
                                         <CoverButton
                                             albumId={album.id}
@@ -314,6 +370,7 @@ export default function ManageAlbumPage() {
                 {!album.is_public && (
                     <FavoriteList
                         photos={photos.map((photo) => ({ ...photo, number: numbers.get(photo.id) ?? 0 }))}
+                        doneAt={album.favorites_done_at}
                         enabled={album.favorites_enabled}
                         disabled={busy}
                         onToggle={(favorites_enabled) =>

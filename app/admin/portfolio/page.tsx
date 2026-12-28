@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import PhotoDescription from '@/components/admin/PhotoDescription';
 import PhotoOrder from '@/components/admin/PhotoOrder';
 import PortfolioTexts, { type PortfolioText } from '@/components/admin/PortfolioTexts';
 import ConfirmButton from '@/components/ConfirmButton';
@@ -14,6 +15,7 @@ import { removeStoredFiles } from '@/lib/upload';
 interface Photo {
     id: string;
     storage_key: string;
+    description: string;
     thumb: string | null; // null als de link niet kon worden gemaakt
     resized: boolean;
 }
@@ -30,7 +32,7 @@ interface Portfolio {
 
 async function loadPortfolio(): Promise<Portfolio | null> {
     const [{ data: rows }, { data: texts }, links] = await Promise.all([
-        supabase.from('portfolio_photos').select('id, storage_key, position, created_at'),
+        supabase.from('portfolio_photos').select('id, storage_key, description, position, created_at'),
         supabase.from('portfolio_texts').select('id, title, body, position, created_at'),
         fetch(`/admin/files?album=${PORTFOLIO}`)
             .then((response) => (response.ok ? response.json() : null))
@@ -164,6 +166,12 @@ export default function PortfolioPage() {
                                                     <p className="p-3 text-xs text-neutral-500">Bestand niet gevonden</p>
                                                 )}
                                             </div>
+                                            <PhotoDescription
+                                                table="portfolio_photos"
+                                                photoId={photo.id}
+                                                number={index + 1}
+                                                description={photo.description}
+                                            />
                                             <ConfirmButton
                                                 label="Verwijderen"
                                                 question="Deze foto definitief verwijderen?"
