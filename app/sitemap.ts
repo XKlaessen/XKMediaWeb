@@ -26,6 +26,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         '/contact',
         ...(services.data?.length ? ['/diensten'] : []),
         ...(privacyComplete(texts) ? ['/privacy'] : []),
+        ...(albums.data?.length ? ['/albums'] : []),
         ...(albums.data ?? []).map(({ slug }) => `/albums/${encodeURIComponent(slug)}`),
     ];
     return paths.map((path) => ({ url: `${SITE}${path}` }));

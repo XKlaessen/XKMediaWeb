@@ -33,6 +33,7 @@ export const TEXT_GROUPS = [
             },
             { key: 'button_albums', label: 'Knop naar de albums', value: 'Bekijk de albums', maxLength: 40 },
             { key: 'albums_title', label: 'Titel boven de albums', value: 'Albums', maxLength: 100 },
+            { key: 'all_albums', label: 'Knop naar en titel van de pagina met alle albums', value: 'Alle albums', maxLength: 40 },
             {
                 key: 'picks_title',
                 label: "Titel boven de willekeurige foto's",
