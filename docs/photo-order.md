@@ -10,6 +10,8 @@ The owner can choose the order in which the photos of an album are shown.
    - on touch or with the keyboard: "Naar voren" (one place forward), "Naar achteren" (one place back)
      or "Vooraan" (to the front).
    - anywhere: type another number under the photo and press Enter to move it straight to that place.
+   - all at once: "Sorteren op bestandsnaam" puts the photos in order of the last number in their filename, so
+     `feest-2.jpg` comes before `feest-10.jpg`. In the portfolio, texts keep their place.
 3. Click "Volgorde opslaan". Nothing is written before that. "Annuleren" discards the changes.
 
 If saving fails, an error appears and the new order stays on screen, so it can be saved again.
@@ -18,7 +20,11 @@ If saving fails, an error appears and the new order stays on screen, so it can b
 
 - The order is stored in `photos.position`. Queries must sort on `position` ascending with nulls first, then
   `created_at` descending.
-- A new upload has no position, so it appears first until the order is saved again.
+- A new upload has no position, so it appears first until the order is saved again. Photos uploaded together are in
+  order of the number in their filename: `PhotoUpload` starts with the last one, because the newest comes first.
+- Only the number is stored (`file_number`), not the filename, because a filename can hold a client's name. Photos
+  without a number come last. Photos from before 28 December 2026 were numbered in the order they were uploaded.
+- If two photos have the same number, for example after two imports that both start at 1, the newest comes first.
 - Saving sends every photo id of the album to the database function `set_photo_order`, which returns the number of
   updated photos. A lower number than was sent counts as a failure. The photos that do still exist have then already
   received their new position.
@@ -45,5 +51,5 @@ None beyond the migration above.
 ## Limits
 
 - Dragging uses the browser's own drag and drop, which generally needs a mouse; the buttons work everywhere.
-- One photo moves at a time.
+- When moving by hand, one photo moves at a time.
 - If two people save an order for the same album, the last one wins.

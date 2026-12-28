@@ -40,6 +40,8 @@ interface Photo {
     is_cover: boolean;
     favorite: boolean;
     description: string;
+    created_at: string;
+    file_number: number | null;
 }
 
 async function loadAlbum(id: string): Promise<{ album: Album; photos: Photo[] } | null> {
@@ -51,7 +53,7 @@ async function loadAlbum(id: string): Promise<{ album: Album; photos: Photo[] } 
             .maybeSingle(),
         supabase
             .from('photos')
-            .select('id, image_url, storage_key, is_cover, description')
+            .select('id, image_url, storage_key, is_cover, description, created_at, file_number')
             .eq('album_id', id)
             .order('position', { ascending: true, nullsFirst: true })
             .order('created_at', { ascending: false }),

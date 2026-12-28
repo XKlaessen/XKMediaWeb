@@ -14,6 +14,7 @@ export interface SitePhoto {
     description: string;
     position: number | null;
     created_at: string;
+    file_number: number | null;
     thumb: string | null; // null als de link niet kon worden gemaakt
     resized: boolean;
 }
@@ -21,7 +22,7 @@ export interface SitePhoto {
 // De foto's van het portfolio of van Over mij, in volgorde. Geeft null als het laden mislukt.
 export async function loadSitePhotos(folder: SitePhotoFolder): Promise<SitePhoto[] | null> {
     const [{ data: rows }, links] = await Promise.all([
-        supabase.from(SITE_PHOTOS[folder]).select('id, storage_key, description, position, created_at'),
+        supabase.from(SITE_PHOTOS[folder]).select('id, storage_key, description, position, created_at, file_number'),
         fetch(`/admin/files?album=${folder}`)
             .then((response) => (response.ok ? response.json() : null))
             .catch(() => null),

@@ -9,6 +9,16 @@ export const EXTENSIONS: Record<string, string> = {
     'image/avif': 'avif',
 };
 
+// Het laatste getal in een bestandsnaam, bv. 12 bij "feest-012.jpg"; null als er geen in staat
+export function fileNumber(name: string): number | null {
+    const match = name.replace(/\.\w+$/, '').match(/(\d{1,15})\D*$/);
+    return match ? Number(match[1]) : null;
+}
+
+// Sorteert op dat getal; bestanden zonder getal komen achteraan
+export const byFileNumber = (a: number | null, b: number | null) =>
+    a === b ? 0 : a === null ? 1 : b === null ? -1 : a - b;
+
 const WEB_SIZE = 2000; // Langste zijde in pixels, voor volledig scherm
 const THUMB_SIZE = 1200; // Voor het overzicht
 
@@ -57,6 +67,7 @@ export async function uploadPhoto(albumId: string, file: File) {
         throw new Error('dit bestand kan niet als foto worden gelezen');
     });
     const { width, height } = image;
+    const details = { width, height, file_number: fileNumber(file.name) };
     let web: Blob, thumb: Blob;
     try {
         web = await resize(image, WEB_SIZE);
@@ -77,8 +88,8 @@ export async function uploadPhoto(albumId: string, file: File) {
         await Promise.all([put(target.urls.original, file), put(target.urls.web, web), put(target.urls.thumb, thumb)]);
         const { error } =
             isSitePhotoFolder(albumId)
-                ? await supabase.from(SITE_PHOTOS[albumId]).insert({ storage_key: target.key, width, height })
-                : await supabase.from('photos').insert({ album_id: albumId, storage_key: target.key, width, height });
+                ? await supabase.from(SITE_PHOTOS[albumId]).insert({ storage_key: target.key, ...details })
+                : await supabase.from('photos').insert({ album_id: albumId, storage_key: target.key, ...details });
         if (error) throw error;
     } catch (error) {
         // Laat geen losse bestanden achter

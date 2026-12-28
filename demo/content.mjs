@@ -119,6 +119,7 @@ export async function createContent() {
                 width: picture.area.width,
                 height: picture.area.height,
                 description: '',
+                file_number: i + 1,
                 is_cover: false,
                 position: i + 1,
                 created_at: at(now - i * 1000),

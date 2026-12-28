@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { EXTENSIONS, uploadPhoto } from '@/lib/upload';
+import { byFileNumber, EXTENSIONS, fileNumber, uploadPhoto } from '@/lib/upload';
 
 interface PhotoUploadProps {
     albumId: string;
@@ -21,6 +21,13 @@ export default function PhotoUpload({ albumId, onUploaded }: PhotoUploadProps) {
         setResult('');
         setErrors([]);
         const failed: string[] = [];
+
+        // De nieuwste foto staat vooraan. Begin dus met het laatste bestand, dan staat nummer 1 straks eerst.
+        files.sort(
+            (a, b) =>
+                byFileNumber(fileNumber(b.name), fileNumber(a.name)) ||
+                b.name.localeCompare(a.name, 'nl', { numeric: true }),
+        );
 
         // Een voor een, zodat grote foto's de verbinding niet overbelasten
         for (const [index, file] of files.entries()) {

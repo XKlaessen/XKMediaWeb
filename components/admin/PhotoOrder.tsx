@@ -5,6 +5,7 @@ import { flushSync } from 'react-dom';
 import Image from 'next/image';
 import { ABOUT, PORTFOLIO } from '@/lib/portfolio';
 import { supabase } from '@/lib/supabase-browser';
+import { byFileNumber } from '@/lib/upload';
 
 // Lijsten die geen album zijn: hun databasefunctie, en hoe de items heten in een foutmelding
 const LISTS: Record<string, { save: string; items: string }> = {
@@ -17,7 +18,15 @@ const LISTS: Record<string, { save: string; items: string }> = {
 interface PhotoOrderProps {
     albumId: string; // of een naam uit LISTS
     // Een item met text is een tekst in plaats van een foto
-    photos: { id: string; thumb: string | null; resized: boolean; text?: string }[];
+    // file_number: het getal uit de bestandsnaam. Is dat bij geen enkel item bekend, dan ontbreekt de sorteerknop.
+    photos: {
+        id: string;
+        thumb: string | null;
+        resized: boolean;
+        text?: string;
+        file_number?: number | null;
+        created_at?: string;
+    }[];
     disabled?: boolean;
     onSaved: () => Promise<void>;
 }
@@ -123,6 +132,25 @@ export default function PhotoOrder({ albumId, photos, disabled = false, onSaved 
         clicked.closest('li')?.scrollIntoView({ block: 'nearest' });
     };
 
+    // Teksten houden hun plaats; alleen de foto's wisseln onderling
+    const sortable = photos.some((photo) => typeof photo.file_number === 'number');
+    const handleSort = () => {
+        if (locked) return;
+        const isPhoto = (id: string) => byId.get(id)?.text === undefined;
+        const sorted = ids
+            .filter(isPhoto)
+            .map((id) => byId.get(id)!)
+            .sort(
+                (a, b) =>
+                    byFileNumber(a.file_number ?? null, b.file_number ?? null) ||
+                    Date.parse(b.created_at ?? '') - Date.parse(a.created_at ?? '') ||
+                    0,
+            );
+        let next = 0;
+        setOrder(ids.map((id) => (isPhoto(id) ? sorted[next++].id : id)));
+        announce("De foto's staan op het nummer in hun bestandsnaam. Sla de volgorde nog op.");
+    };
+
     const stopDragging = () => {
         setDragged(null);
         setTarget(null);
@@ -172,6 +200,11 @@ export default function PhotoOrder({ albumId, photos, disabled = false, onSaved 
                         <button type="button" aria-disabled={locked} onClick={handleSave} className={primaryButton}>
                             Volgorde opslaan
                         </button>
+                        {sortable && (
+                            <button type="button" aria-disabled={locked} onClick={handleSort} className={button}>
+                                Sorteren op bestandsnaam
+                            </button>
+                        )}
                         <button
                             type="button"
                             aria-disabled={saving}
