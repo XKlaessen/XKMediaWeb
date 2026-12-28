@@ -47,6 +47,9 @@ On screens from 1024 pixels wide, `lib/mosaic.ts` arranges the photos and texts:
   after it in the saved order. To put something else beside a star, change the order.
 - Stars alternate between left and right where the order allows it.
 - Everything else fills rows across the full width. Photos are shown whole, never cropped, in the saved order.
+- Every row fills the full width, also the last one, whatever the number and shape of the photos. To make that work, a star
+  is sometimes placed in a normal row, mostly when there are many stars. Only a single portrait or square photo with
+  nothing else on the page stays narrower, in the middle.
 - Two stars in a row with nothing between them can end up side by side, at the same size. Leave two or three photos
   between stars for the best result, and use landscape photos: a portrait star is narrower, and a landscape photo beside
   it can end up larger.

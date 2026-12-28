@@ -16,7 +16,12 @@ export type MosaicBlock =
 
 // Pas deze waarden aan om de indeling te sturen
 const ROW_HEIGHT = 0.27; // De hoogte waar een gewone rij naar streeft
-const MAX_HEIGHT = 0.5; // Hoger wordt een rij niet; ze wordt dan smaller en staat in het midden
+const HIGH = 0.5; // Een hogere rij komt er alleen als het niet anders kan
+const MAX_HEIGHT = 0.8; // Hoger wordt een rij nooit. Alleen een enkele staande of vierkante foto wordt dan smaller
+// Strafpunten, van erg naar minder erg. Zo vult elke rij de volle breedte zodra er twee foto's of teksten zijn,
+// ook als een blikvanger daarvoor gewoon in een rij moet staan.
+const NOT_FULL = 1000;
+const STAR_IN_ROW = 6;
 const STAR_WIDTH = 0.64; // De breedte waar een blikvanger naar streeft
 const MAX_ROW = 5; // Hoogstens zoveel items in een rij
 const MAX_STACK = 3; // Hoogstens zoveel items naast een blikvanger
@@ -36,10 +41,9 @@ function textHeight(text: string, width: number) {
     return (lines * 26 + 50) / 1000;
 }
 
-function rowOption(items: MosaicItem[], start: number): { cost: number; block: MosaicBlock } | null {
+function rowOption(items: MosaicItem[], start: number): { cost: number; block: MosaicBlock } {
     const stars = items.filter((item) => item.featured).length;
-    // Een blikvanger staat nooit klein tussen andere foto's in een rij
-    if (stars > 0 && (stars < items.length || stars > 2)) return null;
+    const starsOnly = stars === items.length && stars <= 2; // Samen in een rij zijn ze nog altijd groot
 
     const texts = items.filter((item) => item.ratio === undefined).length;
     // Het smalste vak waarin de teksten niet hoger worden dan de foto's
@@ -53,12 +57,12 @@ function rowOption(items: MosaicItem[], start: number): { cost: number; block: M
         if (overflow === 0) break;
     }
     const height = 1 / sum(ratios);
-    let cost = (stars > 0 ? 0.6 : Math.log(height / ROW_HEIGHT) ** 2) + overflow * 5;
+    let cost = (starsOnly ? 0.6 : Math.log(height / ROW_HEIGHT) ** 2) + overflow * 5;
     if (texts === items.length) cost += 1;
     else if (texts > 0 && items.length === 2) cost += 0.3; // Half leeg
-    if (height > MAX_HEIGHT) cost += 2.5; // Laat links en rechts ruimte leeg
+    if (height > HIGH) cost += 1 + (height - HIGH) * 4;
     return {
-        cost: cost * items.length,
+        cost: cost * items.length + (starsOnly ? 0 : stars * STAR_IN_ROW) + (height > MAX_HEIGHT ? NOT_FULL : 0),
         block: { type: 'row', start, ratios, width: Math.min(1, MAX_HEIGHT / height) },
     };
 }
@@ -106,7 +110,7 @@ export function mosaic(items: MosaicItem[]): MosaicBlock[] {
         plans[end] = {};
         for (let start = Math.max(0, end - MAX_ROW); start < end; start++) {
             const part = items.slice(start, end);
-            const options = [rowOption(part, start)];
+            const options: ({ cost: number; block: MosaicBlock } | null)[] = [rowOption(part, start)];
             if (part.length > 1 && part.length <= MAX_STACK + 1) {
                 options.push(starOption(part, start, 'left'), starOption(part, start, 'right'));
             }
