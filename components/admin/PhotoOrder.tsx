@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import Image from 'next/image';
+import { PORTFOLIO } from '@/lib/portfolio';
 import { supabase } from '@/lib/supabase-browser';
 
 interface PhotoOrderProps {
@@ -85,7 +86,10 @@ export default function PhotoOrder({ albumId, photos, disabled = false, onSaved 
         setSaving(true);
         announce('Volgorde opslaan...');
         try {
-            const { data, error } = await supabase.rpc('set_photo_order', { p_album_id: albumId, p_photo_ids: ids });
+            const { data, error } =
+                albumId === PORTFOLIO
+                    ? await supabase.rpc('set_portfolio_order', { p_photo_ids: ids })
+                    : await supabase.rpc('set_photo_order', { p_album_id: albumId, p_photo_ids: ids });
             if (error) throw error;
             if (data !== ids.length) {
                 // Waarschijnlijk is er elders een foto verwijderd. Met een verse lijst lukt opnieuw opslaan wel.

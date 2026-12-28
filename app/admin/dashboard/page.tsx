@@ -162,6 +162,17 @@ export default function AdminDashboard() {
                     </form>
                 </div>
 
+                {/* Foto's op de homepagina die niet bij een album horen */}
+                <div className="bg-neutral-900 p-6 rounded-xl border border-neutral-800 mb-12 flex flex-wrap justify-between items-center gap-4">
+                    <h2 className="text-xl font-semibold text-white">Portfoliofoto&apos;s</h2>
+                    <Link
+                        href="/admin/portfolio"
+                        className="text-xs bg-neutral-800 hover:bg-neutral-700 text-neutral-200 px-3 py-1.5 rounded transition-colors"
+                    >
+                        Beheren
+                    </Link>
+                </div>
+
                 {/* Overzicht van bestaande albums */}
                 <div className="bg-neutral-900 p-6 rounded-xl border border-neutral-800">
                     <h2 className="text-xl font-semibold mb-4 text-white">Bestaande Albums</h2>

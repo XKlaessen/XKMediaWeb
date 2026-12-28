@@ -1,3 +1,4 @@
+import { PORTFOLIO } from '@/lib/portfolio';
 import { supabase } from '@/lib/supabase-browser';
 
 // Alleen formaten die browsers kunnen tonen (dus geen HEIC of RAW)
@@ -46,8 +47,8 @@ async function put(url: string, file: Blob) {
     if (!response.ok) throw new Error(`de opslag weigerde het bestand (${response.status})`);
 }
 
-// Zet het origineel en twee kleinere versies in de opslag en koppelt de foto aan het album.
-// Gooit een fout als dat niet lukt.
+// Zet het origineel en twee kleinere versies in de opslag en koppelt de foto aan het album
+// (of aan het portfolio, met PORTFOLIO als albumId). Gooit een fout als dat niet lukt.
 export async function uploadPhoto(albumId: string, file: File) {
     const extension = EXTENSIONS[file.type];
     if (!extension) throw new Error('bestandstype niet ondersteund (gebruik JPG, PNG, WebP of AVIF)');
@@ -73,7 +74,10 @@ export async function uploadPhoto(albumId: string, file: File) {
 
     try {
         await Promise.all([put(target.urls.original, file), put(target.urls.web, web), put(target.urls.thumb, thumb)]);
-        const { error } = await supabase.from('photos').insert({ album_id: albumId, storage_key: target.key });
+        const { error } =
+            albumId === PORTFOLIO
+                ? await supabase.from('portfolio_photos').insert({ storage_key: target.key })
+                : await supabase.from('photos').insert({ album_id: albumId, storage_key: target.key });
         if (error) throw error;
     } catch (error) {
         // Laat geen losse bestanden achter

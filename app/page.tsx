@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { connection } from 'next/server';
 import Navbar from '@/components/Navbar';
+import PortfolioPhotos from '@/components/PortfolioPhotos';
 import { photoLinks, type PhotoLinks } from '@/lib/photo-links';
 import { supabase } from '@/lib/supabase';
 
@@ -62,38 +63,45 @@ export default async function Home() {
 
                 {/* Overzicht van openbare albums / portfolio items */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    {publicAlbums && publicAlbums.length > 0 ? (
-                        publicAlbums.map((album) => {
-                            const cover = covers.get(album.id);
-                            return (
-                                <Link
-                                    key={album.id}
-                                    href={`/albums/${album.slug}`}
-                                    className="group relative aspect-square rounded-xl overflow-hidden bg-neutral-900 border border-neutral-800 shadow-lg block"
-                                >
-                                    {cover && (
-                                        <Image
-                                            src={cover.thumb}
-                                            unoptimized={cover.resized}
-                                            alt=""
-                                            fill
-                                            sizes="(min-width: 1280px) 400px, (min-width: 768px) 33vw, 100vw"
-                                            className="object-cover"
-                                        />
-                                    )}
-                                    {/* Deze laag houdt de titel leesbaar: maak ze niet lichter dan 60%, ook niet bij hover */}
-                                    <div className="absolute inset-0 flex items-center justify-center p-6 bg-neutral-900/80 group-hover:bg-neutral-900/60 transition-colors">
-                                        <h2 className="text-xl font-semibold text-white text-center">{album.title}</h2>
-                                    </div>
-                                </Link>
-                            );
-                        })
-                    ) : (
-                        <p className="text-neutral-500 col-span-3 text-center py-10">
-                            Nog geen openbare albums gevonden in de databank.
-                        </p>
-                    )}
+                    {publicAlbums?.map((album) => {
+                        const cover = covers.get(album.id);
+                        return (
+                            <Link
+                                key={album.id}
+                                href={`/albums/${album.slug}`}
+                                className="group relative aspect-square rounded-xl overflow-hidden bg-neutral-900 border border-neutral-800 shadow-lg block"
+                            >
+                                {cover && (
+                                    <Image
+                                        src={cover.thumb}
+                                        unoptimized={cover.resized}
+                                        alt=""
+                                        fill
+                                        sizes="(min-width: 1280px) 400px, (min-width: 768px) 33vw, 100vw"
+                                        className="object-cover"
+                                    />
+                                )}
+                                {/* Deze laag houdt de titel leesbaar: maak ze niet lichter dan 60%, ook niet bij hover */}
+                                <div className="absolute inset-0 flex items-center justify-center p-6 bg-neutral-900/80 group-hover:bg-neutral-900/60 transition-colors">
+                                    <h2 className="text-xl font-semibold text-white text-center">{album.title}</h2>
+                                </div>
+                            </Link>
+                        );
+                    })}
                 </div>
+
+                {/* Portfoliofoto's uit het dashboard, los van de albums */}
+                <section aria-label="Portfolio" className="mt-6 empty:hidden">
+                    <PortfolioPhotos
+                        empty={
+                            !publicAlbums?.length && (
+                                <p className="text-neutral-500 text-center py-10">
+                                    Nog geen openbare albums gevonden in de databank.
+                                </p>
+                            )
+                        }
+                    />
+                </section>
             </main>
 
             {/* Footer */}

@@ -3,6 +3,7 @@
 | Function | Guide |
 | --- | --- |
 | Cover photos on the homepage | [cover-photos.md](cover-photos.md) |
+| Portfolio photos without an album | [portfolio-photos.md](portfolio-photos.md) |
 | Copying the client link | [client-link.md](client-link.md) |
 | Expiry date for a client link | [link-expiry.md](link-expiry.md) |
 | Photo order | [photo-order.md](photo-order.md) |
