@@ -2,6 +2,7 @@
 import type { NextRequest } from 'next/server';
 import { canSendEmail, sendContactMessage, singleLine } from '@/lib/email';
 import { sameOrigin } from '@/lib/same-origin';
+import { supabase } from '@/lib/supabase';
 
 const MAX_BODY = 20_000;
 const MAX_NAME = 100;
@@ -71,6 +72,12 @@ export async function POST(request: NextRequest) {
     }
 
     if (tooMany(clientIp(request))) return refuse('te veel berichten', 429);
+
+    // Rem voor alle bezoekers samen, zodat niemand de mailbox kan overspoelen. Kan de database niet tellen,
+    // dan gaat het bericht door: een storing mag geen echte bezoeker kosten.
+    const { data: allowed, error } = await supabase.rpc('allow_contact_message');
+    if (error) console.error('Contactformulier: tellen mislukt', error.code);
+    if (allowed === false) return refuse('te veel berichten', 429);
 
     if (!(await sendContactMessage({ name, email, text }))) return refuse('versturen mislukt', 502);
     return reply({ sent: true });

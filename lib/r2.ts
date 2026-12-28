@@ -5,7 +5,7 @@ import { AwsClient } from 'aws4fetch';
 
 export type Variant = 'original' | 'web' | 'thumb';
 
-const KEY = /^(?:[0-9a-f-]{36}|portfolio)\/[0-9a-f-]{36}\.(jpg|png|webp|avif)$/;
+const KEY = /^(?:[0-9a-f-]{36}|portfolio|about)\/[0-9a-f-]{36}\.(jpg|png|webp|avif)$/;
 export const isStorageKey = (value: unknown): value is string => typeof value === 'string' && KEY.test(value);
 
 function setting(name: string) {

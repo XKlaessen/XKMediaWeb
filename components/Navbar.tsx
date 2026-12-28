@@ -1,6 +1,7 @@
 // src/components/Navbar.tsx
 import Link from 'next/link';
 import { connection } from 'next/server';
+import { siteTexts } from '@/lib/load-site-texts';
 import { supabase } from '@/lib/supabase';
 
 async function hasServices() {
@@ -18,7 +19,7 @@ async function hasServices() {
 export default async function Navbar() {
     // Bij elk bezoek kijken, zodat de link meteen verschijnt of verdwijnt
     await connection();
-    const showServices = await hasServices();
+    const [showServices, texts] = await Promise.all([hasServices(), siteTexts()]);
 
     return (
         <header className="sticky top-0 z-50 bg-neutral-950/80 backdrop-blur-md border-b border-neutral-800">
@@ -28,17 +29,17 @@ export default async function Navbar() {
             >
                 {/* Logo / Naam */}
                 <Link href="/" className="text-xl font-bold tracking-wider text-white">
-                    XK MEDIA <span className="text-neutral-500"></span>
+                    XKMedia <span className="text-neutral-500"></span>
                 </Link>
 
                 {/* Menu links */}
                 <nav className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:gap-x-8 text-sm font-medium text-neutral-300">
-                    <Link href="/" className="hover:text-white transition-colors">Portfolio</Link>
+                    <Link href="/" className="hover:text-white transition-colors">{texts.menu_portfolio}</Link>
                     {showServices && (
-                        <Link href="/diensten" className="hover:text-white transition-colors">Diensten</Link>
+                        <Link href="/diensten" className="hover:text-white transition-colors">{texts.menu_services}</Link>
                     )}
-                    <Link href="/over" className="hover:text-white transition-colors">Over mij</Link>
-                    <Link href="/contact" className="hover:text-white transition-colors">Contact</Link>
+                    <Link href="/over" className="hover:text-white transition-colors">{texts.menu_about}</Link>
+                    <Link href="/contact" className="hover:text-white transition-colors">{texts.menu_contact}</Link>
                 </nav>
             </div>
         </header>

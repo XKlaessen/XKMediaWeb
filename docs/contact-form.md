@@ -40,7 +40,7 @@ Create an API key in Resend with **Sending access**, limited to this domain. In 
 | Name | Value |
 | - | - |
 | `RESEND_API_KEY` | the API key; mark it as secret |
-| `CONTACT_FROM` | a sender on the verified domain, such as `XKmedia <name@updates.xkmedia.be>`; not a secret |
+| `CONTACT_FROM` | a sender on the verified domain, such as `XKMedia <name@updates.xkmedia.be>`; not a secret |
 
 Never put `NEXT_PUBLIC_` in front of these names. Start a new deploy afterwards, because Netlify only applies changed
 variables to a new deploy. Then send yourself a test message through the form, and check the spam folder too.
@@ -51,6 +51,7 @@ To go back to the mail app version, remove either variable and deploy again.
 - `components/ContactForm.tsx`: markup and texts to restyle. Keep the hidden `website` field and its `aria-hidden`.
 - `app/contact/page.tsx`: the page around the form.
 - `app/contact/send/route.ts`: checks on the input, spam protection and limits.
+- `netlify/edge-functions/contact-limit.ts`: the limit per visitor.
 - `lib/email.ts`: the recipient address, the subject and the call to Resend.
 
 ## Limits
@@ -58,8 +59,11 @@ To go back to the mail app version, remove either variable and deploy again.
 - Name up to 100 characters, message up to 1500, no attachments. The visitor gets no confirmation email.
 - "Sent" means Resend accepted the message, not that it reached the inbox. Check the Resend dashboard if one is missing.
 - Messages are not stored on the website. The Netlify log shows only a status or error type, no names, addresses or text.
-- Spam protection is basic: a hidden field, at least 3 seconds to fill in the form, and 5 messages per 10 minutes per IP
-  address. A targeted bot can get around the first two.
-- The IP limit is weak: it lives in the memory of one server. Netlify can run several at once and restarts them often, so
-  the count is not shared and regularly starts again. It slows down simple abuse but does not guarantee a maximum.
+- Spam protection: a hidden field, at least 3 seconds to fill in the form, and three limits.
+  - Per IP address, Netlify stops more than 5 messages in 3 minutes (`netlify/edge-functions/contact-limit.ts`). It can
+    take about 10 seconds before Netlify starts blocking. This does not work on your own computer.
+  - Per IP address, the server itself allows 5 per 10 minutes. This one is weak, because it forgets on a restart.
+  - For everyone together, the database allows 20 per hour and 60 per 24 hours. It stores only the count.
+- An attacker can use up the shared limit, also by calling the database directly. Your inbox stays safe, but the form then
+  refuses messages for a while and points visitors to the email address.
 - Resend limits how many messages an account can send. When that is reached, visitors see the failure text.

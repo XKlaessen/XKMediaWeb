@@ -10,6 +10,8 @@ import CopyLinkButton from '@/components/admin/CopyLinkButton';
 
 // Onderdelen van de site die niet bij een album horen
 const SECTIONS = [
+    { title: 'Teksten van de site', href: '/admin/texts' },
+    { title: 'Over mij', href: '/admin/about' },
     { title: "Portfoliofoto's en teksten", href: '/admin/portfolio' },
     { title: 'Diensten', href: '/admin/services' },
     { title: 'Reviews', href: '/admin/reviews' },

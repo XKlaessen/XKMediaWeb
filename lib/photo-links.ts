@@ -1,7 +1,7 @@
 import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { withPhotoSrc } from '@/lib/photos';
-import { PORTFOLIO } from '@/lib/portfolio';
+import { isSitePhotoFolder } from '@/lib/portfolio';
 import { viewUrl } from '@/lib/r2';
 
 const HOUR = 60 * 60;
@@ -39,8 +39,8 @@ export async function photoLinks(client: SupabaseClient, photos: PhotoRow[]): Pr
                 const src = older.get(id);
                 return src ? { id, src, thumb: src, resized: false, ...details } : null;
             }
-            // Een album kan altijd privé worden, dus die links verlopen snel. Het portfolio is altijd openbaar.
-            const window = storage_key.startsWith(`${PORTFOLIO}/`) ? 24 * HOUR : HOUR;
+            // Een album kan altijd privé worden, dus die links verlopen snel. Andere foto's zijn altijd openbaar.
+            const window = isSitePhotoFolder(storage_key.split('/')[0]) ? 24 * HOUR : HOUR;
             const [src, thumb] = await Promise.all([
                 viewUrl(storage_key, 'web', window),
                 viewUrl(storage_key, 'thumb', window),

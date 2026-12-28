@@ -6,7 +6,7 @@ import Link from 'next/link';
 const inputClass =
     'w-full bg-neutral-950 border border-neutral-800 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-neutral-600';
 
-type Status = 'idle' | 'opened' | 'sending' | 'sent' | 'invalid' | 'failed';
+type Status = 'idle' | 'opened' | 'sending' | 'sent' | 'invalid' | 'busy' | 'failed';
 
 const statusText: Record<Status, string> = {
     idle: '',
@@ -14,6 +14,7 @@ const statusText: Record<Status, string> = {
     sending: 'Je bericht wordt verstuurd...',
     sent: 'Je bericht is verstuurd.',
     invalid: 'Je bericht is niet verstuurd. Controleer je naam en e-mailadres, of mail naar het adres hieronder.',
+    busy: 'Je bericht is niet verstuurd, want er kwamen net te veel berichten binnen. Mail naar het adres hieronder.',
     failed: 'Je bericht is niet verstuurd. Probeer het later opnieuw of mail naar het adres hieronder.',
 };
 
@@ -55,7 +56,8 @@ export default function ContactForm({ email, canSend, privacyLink }: ContactForm
                 body: JSON.stringify({ name, email: sender, message, website, elapsed }),
             });
             if (response.ok) setMessage('');
-            setStatus(response.ok ? 'sent' : response.status === 422 ? 'invalid' : 'failed');
+            if (response.ok) setStatus('sent');
+            else setStatus(response.status === 422 ? 'invalid' : response.status === 429 ? 'busy' : 'failed');
         } catch {
             setStatus('failed');
         }

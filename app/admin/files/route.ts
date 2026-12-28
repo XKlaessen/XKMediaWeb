@@ -1,7 +1,7 @@
 // Bestandsbeheer voor de beheerder. De geheime sleutels van de opslag blijven op de server.
 import type { NextRequest } from 'next/server';
 import { photoLinks } from '@/lib/photo-links';
-import { PORTFOLIO } from '@/lib/portfolio';
+import { isSitePhotoFolder, SITE_PHOTOS } from '@/lib/portfolio';
 import { deleteFiles, isStorageKey, uploadUrls } from '@/lib/r2';
 import { supabaseForUser } from '@/lib/supabase-server';
 
@@ -19,14 +19,14 @@ async function adminClient() {
     return data === true ? supabase : null;
 }
 
-// Links om de foto's van een album of het portfolio te tonen
+// Links om de foto's van een album, het portfolio of Over mij te tonen
 export async function GET(request: NextRequest) {
     const supabase = await adminClient();
     if (!supabase) return refuse('geen toegang', 403);
 
     const album = request.nextUrl.searchParams.get('album') ?? '';
-    if (album === PORTFOLIO) {
-        const { data, error } = await supabase.from('portfolio_photos').select('id, storage_key');
+    if (isSitePhotoFolder(album)) {
+        const { data, error } = await supabase.from(SITE_PHOTOS[album]).select('id, storage_key');
         if (error) return refuse(error.message, 500);
         return reply({ photos: await photoLinks(supabase, data.map((row) => ({ ...row, image_url: null }))) });
     }
@@ -45,7 +45,7 @@ export async function POST(request: NextRequest) {
     if (!(await adminClient())) return refuse('geen toegang', 403);
 
     const body = await request.json().catch(() => null);
-    if ((body?.albumId !== PORTFOLIO && !UUID.test(body?.albumId)) || !EXTENSIONS.includes(body?.extension)) {
+    if ((!isSitePhotoFolder(body?.albumId) && !UUID.test(body?.albumId)) || !EXTENSIONS.includes(body?.extension)) {
         return refuse('ongeldige aanvraag', 400);
     }
     const key = `${body.albumId}/${crypto.randomUUID()}.${body.extension}`;

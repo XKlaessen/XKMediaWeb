@@ -82,7 +82,7 @@ async function loadPictures() {
 export async function createContent() {
     const pictures = await loadPictures();
     const pictureByKey = new Map();
-    const tables = { albums: [], photos: [], photo_favorites: [], portfolio_photos: [], portfolio_texts: [], services: [], reviews: [] };
+    const tables = { albums: [], photos: [], photo_favorites: [], portfolio_photos: [], portfolio_texts: [], services: [], reviews: [], about_photos: [], site_texts: [] };
     const now = Date.now();
     const at = (time) => new Date(time).toISOString();
 
@@ -150,6 +150,18 @@ export async function createContent() {
             created_at: at(now),
         }),
     );
+    for (let i = 0; i < 2; i++) {
+        const { storage_key, picture } = addPhoto('about', 'over mij', i);
+        tables.about_photos.push({
+            id: uuid(`over mij ${i}`),
+            storage_key,
+            position: i + 1,
+            created_at: at(now - i * 1000),
+            width: picture.area.width,
+            height: picture.area.height,
+            description: '',
+        });
+    }
     REVIEWS.forEach(([author, detail, body], i) =>
         tables.reviews.push({ id: uuid(`review ${author}`), author, detail, body, position: i + 1, created_at: at(now) }),
     );

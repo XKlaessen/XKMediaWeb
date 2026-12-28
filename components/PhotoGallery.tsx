@@ -27,6 +27,7 @@ interface PhotoGalleryProps {
     title: string;
     photos: GalleryPhoto[];
     favorites?: { albumKey: string; photoIds: string[] }; // Alleen bij privéalbums
+    narrow?: boolean; // Voor een smalle pagina: lagere rijen, zodat er twee liggende foto's naast elkaar passen
     texts?: GalleryText[]; // Tekst tussen de foto's
 }
 
@@ -34,7 +35,7 @@ interface PhotoGalleryProps {
 // hoogte waar een rij naar streeft: groter betekent minder foto's naast elkaar. gap is de tussenruimte.
 // Het lege vak achteraan voorkomt dat een onvolledige laatste rij op grote schermen wordt uitgerekt.
 const rowsClass =
-    'flex flex-wrap items-center gap-4 md:gap-6 [--row:11rem] sm:[--row:12rem] lg:[--row:18rem] sm:after:content-[""] sm:after:grow-[100000]';
+    'flex flex-wrap items-center gap-4 md:gap-6 [--row:11rem] sm:[--row:12rem] sm:after:content-[""] sm:after:grow-[100000]';
 // Een tekst neemt de plaats in van een liggende foto; op een telefoon de volle breedte
 const textClass = 'basis-full sm:basis-[max(17rem,calc(1.3*var(--row)))] grow-[130] min-w-0 py-4 sm:px-4 space-y-3';
 
@@ -70,7 +71,7 @@ async function saveFavorite(client: ReturnType<typeof supabaseForAlbumKey>, phot
     return photo !== null;
 }
 
-export default function PhotoGallery({ title, photos: allPhotos, favorites, texts = [] }: PhotoGalleryProps) {
+export default function PhotoGallery({ title, photos: allPhotos, favorites, narrow = false, texts = [] }: PhotoGalleryProps) {
     const [favoriteIds, setFavoriteIds] = useState(() => new Set(favorites?.photoIds));
     // De foto's die favoriet waren toen het filter aanging; null = alles tonen. Wie een favoriet
     // weghaalt, houdt de foto in beeld, zodat er niets verspringt en je je kunt bedenken.
@@ -193,7 +194,7 @@ export default function PhotoGallery({ title, photos: allPhotos, favorites, text
                 </div>
             )}
 
-            <ul className={rowsClass}>
+            <ul className={`${rowsClass} ${narrow ? 'lg:[--row:14rem]' : 'lg:[--row:18rem]'}`}>
                 {textsAfter(0)}
                 {photos.map((item, index) => (
                     <Fragment key={item.id}>

@@ -3,12 +3,13 @@
 import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import Image from 'next/image';
-import { PORTFOLIO } from '@/lib/portfolio';
+import { ABOUT, PORTFOLIO } from '@/lib/portfolio';
 import { supabase } from '@/lib/supabase-browser';
 
 // Lijsten die geen album zijn: hun databasefunctie, en hoe de items heten in een foutmelding
 const LISTS: Record<string, { save: string; items: string }> = {
     [PORTFOLIO]: { save: 'set_portfolio_order', items: "foto's" },
+    [ABOUT]: { save: 'set_about_order', items: "foto's" },
     services: { save: 'set_service_order', items: 'diensten' },
     reviews: { save: 'set_review_order', items: 'reviews' },
 };

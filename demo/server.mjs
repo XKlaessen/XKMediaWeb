@@ -12,6 +12,8 @@ const DEFAULTS = {
     photos: () => ({ id: randomUUID(), image_url: null, storage_key: null, is_cover: false, position: null, width: null, height: null, description: '' }),
     portfolio_photos: () => ({ id: randomUUID(), position: null, description: '' }),
     portfolio_texts: () => ({ id: randomUUID(), title: '', position: null }),
+    about_photos: () => ({ id: randomUUID(), position: null, description: '' }),
+    site_texts: () => ({}),
     services: () => ({ id: randomUUID(), price: '', position: null }),
     reviews: () => ({ id: randomUUID(), detail: '', position: null }),
     photo_favorites: () => ({}),
@@ -55,6 +57,8 @@ export async function startServer(port) {
             photo_favorites: tables.photo_favorites.filter((row) => own.has(row.photo_id)),
             portfolio_photos: tables.portfolio_photos,
             portfolio_texts: tables.portfolio_texts,
+            about_photos: tables.about_photos,
+            site_texts: tables.site_texts,
             services: tables.services,
             reviews: tables.reviews,
             own,
@@ -102,6 +106,7 @@ export async function startServer(port) {
             if (view.clientAlbum) view.clientAlbum.last_viewed_at = new Date().toISOString();
             return null;
         }
+        if (name === 'allow_contact_message') return true;
         if (name === 'finish_favorites') {
             const album = view.clientAlbum;
             const count = view.photo_favorites.filter((row) => view.own?.has(row.photo_id)).length;
@@ -118,6 +123,7 @@ export async function startServer(port) {
         const rows = {
             set_photo_order: tables.photos,
             set_portfolio_order: [...tables.portfolio_photos, ...tables.portfolio_texts],
+            set_about_order: tables.about_photos,
             set_service_order: tables.services,
             set_review_order: tables.reviews,
         }[name];
@@ -142,6 +148,8 @@ export async function startServer(port) {
                     if (tables.photo_favorites.some((other) => other.photo_id === row.photo_id)) return [409, { code: '23505', message: 'bestaat al' }];
                 }
                 if (table === 'albums' && tables.albums.some((album) => album.slug === row.slug)) return [409, { code: '23505', message: 'slug bestaat al' }];
+                // Een tekst met dezelfde key wordt vervangen, zoals bij upsert
+                if (table === 'site_texts') tables.site_texts = tables.site_texts.filter((other) => other.key !== row.key);
                 tables[table].push(row);
             }
             return [201, null];

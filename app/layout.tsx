@@ -15,15 +15,15 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL("https://xkmedia.be"),
   title: {
-    template: "%s | XK Media",
-    default: "XK Media | Fotografie",
+    template: "%s | XKMedia",
+    default: "XKMedia | Fotografie",
   },
-  description: "Portfolio van XK Media: landschap, urban en portretfotografie.",
+  description: "Portfolio van XKMedia: landschap, urban en portretfotografie.",
   // Titel en omschrijving neemt Next per pagina over, ook voor Twitter. Een pagina die zelf
   // openGraph instelt, vervangt dit hele blok.
   openGraph: {
     type: "website",
-    siteName: "XK Media",
+    siteName: "XKMedia",
     locale: "nl_BE",
     images: [{ url: "/preview", type: "image/jpeg" }],
   },

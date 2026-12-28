@@ -1,0 +1,34 @@
+# Editing the site's texts and the About page
+
+## Texts
+
+In the dashboard, open **Teksten van de site**. Each block has its own **Opslaan** button. Changes show on the next
+page visit; no deploy is needed.
+
+You can change the titles and introductions of the homepage, About, services and contact pages, the menu, two buttons,
+the footer, the small texts on album pages, the descriptions for Google, and the facts on the privacy page.
+
+- Plain text only. A new line stays a new line; on the About page an empty line starts a new paragraph.
+- Fields that may be empty hide that text. Other fields must be filled in.
+- Changing "Over mij" in the menu does not change the title of the page: those are two fields. Addresses such as `/over`
+  stay the same.
+- A new description or tab title can take days to appear in Google.
+
+Not editable here: the name in the header, form labels and messages, the text of the privacy page around the facts, and
+the address that receives contact messages (`lib/email.ts`).
+
+## Photos on the About page
+
+Open **Over mij** in the dashboard to change its text and to add, describe, order and delete photos. They are public and
+appear below the text, whole and in rows. Without photos the page shows only the text.
+
+## Files
+
+| File | Holds |
+| --- | --- |
+| `lib/site-texts.ts` | Every editable text with its label, limit and default. Add new ones here |
+| `lib/load-site-texts.ts` | Loads the texts once per visit; uses the defaults if that fails |
+| `components/admin/SiteTextForm.tsx` | A block with fields in the dashboard |
+| `components/admin/SitePhotoList.tsx` | Photo list, shared by the portfolio and About |
+| `app/over/page.tsx` | Markup of the About page |
+| `supabase/migrations/20261228192139_site_texts_about_photos_contact_limit.sql` | Tables and access rules |

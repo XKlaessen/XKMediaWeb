@@ -14,6 +14,7 @@
 | Link previews when sharing | [link-previews.md](link-previews.md) |
 | Welcome text, last viewed and "done choosing" | [client-signals.md](client-signals.md) |
 | Photo descriptions | [photo-descriptions.md](photo-descriptions.md) |
+| Site texts and the About page | [site-texts.md](site-texts.md) |
 | Services and reviews | [services-and-reviews.md](services-and-reviews.md) |
 | Google basics | [google.md](google.md) |
 | Privacy page | [privacy-page.md](privacy-page.md) |

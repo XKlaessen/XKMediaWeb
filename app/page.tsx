@@ -7,12 +7,18 @@ import Footer from '@/components/Footer';
 import Navbar from '@/components/Navbar';
 import PortfolioPhotos from '@/components/PortfolioPhotos';
 import Reviews from '@/components/Reviews';
+import { siteTexts } from '@/lib/load-site-texts';
 import { photoLinks, type PhotoLinks } from '@/lib/photo-links';
 import { supabase } from '@/lib/supabase';
 
-export const metadata: Metadata = {
-    alternates: { canonical: '/' },
-};
+export async function generateMetadata(): Promise<Metadata> {
+    const texts = await siteTexts();
+    return {
+        title: { absolute: texts.home_tab },
+        description: texts.home_description,
+        alternates: { canonical: '/' },
+    };
+}
 
 // Omslagfoto per album-id. Lukt dit niet, dan toont de homepagina gewoon de tegels zonder foto.
 async function albumCovers(): Promise<Map<string, PhotoLinks>> {
@@ -40,13 +46,14 @@ export default async function Home() {
     await connection();
 
     // Haal alleen de openbare albums op uit je database
-    const [{ data: publicAlbums, error }, covers] = await Promise.all([
+    const [{ data: publicAlbums, error }, covers, texts] = await Promise.all([
         supabase
             .from('albums')
             .select('*')
             .eq('is_public', true)
             .order('created_at', { ascending: false }),
         albumCovers(),
+        siteTexts(),
     ]);
 
     if (error) {
@@ -60,12 +67,14 @@ export default async function Home() {
             <main className="max-w-7xl mx-auto px-6 py-16">
                 {/* Hero Sectie */}
                 <section className="mb-20 text-center max-w-2xl mx-auto">
-                    <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight text-white mb-6">
-                        Verhalen vastgelegd <br />in beeld.
+                    <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight text-white mb-6 whitespace-pre-line break-words">
+                        {texts.home_title}
                     </h1>
-                    <p className="text-neutral-400 text-lg leading-relaxed">
-                        Welkom op mijn portfolio. Een selectie van mijn beste openbare werk op het gebied van landschap, urban en portretfotografie.
-                    </p>
+                    {texts.home_intro && (
+                        <p className="text-neutral-400 text-lg leading-relaxed whitespace-pre-line break-words">
+                            {texts.home_intro}
+                        </p>
+                    )}
                 </section>
 
                 {/* Portfoliofoto's uit het dashboard, los van de albums */}
@@ -110,7 +119,7 @@ export default async function Home() {
                     })}
                 </div>
 
-                <Reviews />
+                <Reviews title={texts.reviews_title} />
             </main>
 
             <Footer />

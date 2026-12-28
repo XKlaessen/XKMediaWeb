@@ -6,7 +6,7 @@ import { favoritesSaved } from '@/lib/favorite-saves';
 const FAILED = 'Doorgeven is niet gelukt. Vernieuw de pagina en probeer het opnieuw.';
 
 // Laat de klant doorgeven dat de keuze van favorieten klaar is
-export default function FinishFavorites({ slug, albumKey }: { slug: string; albumKey: string }) {
+export default function FinishFavorites({ slug, albumKey, intro }: { slug: string; albumKey: string; intro: string }) {
     const [sending, setSending] = useState(false);
     const [message, setMessage] = useState('');
 
@@ -36,7 +36,7 @@ export default function FinishFavorites({ slug, albumKey }: { slug: string; albu
 
     return (
         <div className="mb-6 space-y-3 text-center text-sm text-neutral-400">
-            <p>Met de hartjes laat je weten welke foto&apos;s je favoriet zijn. Geef hier door wanneer je klaar bent.</p>
+            {intro && <p className="whitespace-pre-line break-words">{intro}</p>}
             <button
                 type="button"
                 disabled={sending}

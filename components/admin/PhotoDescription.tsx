@@ -4,7 +4,7 @@ import { useId, useState } from 'react';
 import { supabase } from '@/lib/supabase-browser';
 
 interface PhotoDescriptionProps {
-    table: 'photos' | 'portfolio_photos';
+    table: 'photos' | 'portfolio_photos' | 'about_photos';
     photoId: string;
     number: number; // Nummer in de lijst, zodat elk veld een eigen naam heeft
     description: string;

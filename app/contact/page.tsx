@@ -6,29 +6,34 @@ import ContactForm from '@/components/ContactForm';
 import Footer from '@/components/Footer';
 import Navbar from '@/components/Navbar';
 import { CONTACT_EMAIL, canSendEmail } from '@/lib/email';
+import { siteTexts } from '@/lib/load-site-texts';
 import { showPrivacyLink } from '@/lib/privacy';
 
-export const metadata: Metadata = {
-    title: 'Contact',
-    description: 'Stel je vraag over een shoot of een samenwerking aan XK Media.',
-    alternates: { canonical: '/contact' },
-};
+export async function generateMetadata(): Promise<Metadata> {
+    const texts = await siteTexts();
+    return {
+        title: texts.contact_title,
+        description: texts.contact_description,
+        alternates: { canonical: '/contact' },
+    };
+}
 
 export default async function ContactPage() {
     // Per bezoek bekijken of e-mail is ingesteld, niet eenmalig tijdens het bouwen
     await connection();
+    const texts = await siteTexts();
 
     return (
         <div className="min-h-screen bg-neutral-950 text-neutral-100">
             <Navbar />
 
             <main className="max-w-3xl mx-auto px-6 py-16">
-                <h1 className="text-3xl font-bold text-white mb-4">Contact</h1>
-                <p className="text-neutral-400 mb-8">
-                    Heb je een vraag over een shoot of wil je samenwerken? Stuur gerust een bericht!
-                </p>
+                <h1 className="text-3xl font-bold text-white mb-4">{texts.contact_title}</h1>
+                {texts.contact_intro && (
+                    <p className="text-neutral-400 mb-8 whitespace-pre-line break-words">{texts.contact_intro}</p>
+                )}
 
-                <ContactForm email={CONTACT_EMAIL} canSend={canSendEmail()} privacyLink={showPrivacyLink} />
+                <ContactForm email={CONTACT_EMAIL} canSend={canSendEmail()} privacyLink={showPrivacyLink(texts)} />
 
                 <p className="mt-6 text-sm text-neutral-400">
                     Liever rechtstreeks mailen?{' '}

@@ -1,4 +1,4 @@
-import { PORTFOLIO } from '@/lib/portfolio';
+import { isSitePhotoFolder, SITE_PHOTOS } from '@/lib/portfolio';
 import { supabase } from '@/lib/supabase-browser';
 
 // Alleen formaten die browsers kunnen tonen (dus geen HEIC of RAW)
@@ -48,7 +48,7 @@ async function put(url: string, file: Blob) {
 }
 
 // Zet het origineel en twee kleinere versies in de opslag en koppelt de foto aan het album
-// (of aan het portfolio, met PORTFOLIO als albumId). Gooit een fout als dat niet lukt.
+// (of aan het portfolio of Over mij, met die naam als albumId). Gooit een fout als dat niet lukt.
 export async function uploadPhoto(albumId: string, file: File) {
     const extension = EXTENSIONS[file.type];
     if (!extension) throw new Error('bestandstype niet ondersteund (gebruik JPG, PNG, WebP of AVIF)');
@@ -76,8 +76,8 @@ export async function uploadPhoto(albumId: string, file: File) {
     try {
         await Promise.all([put(target.urls.original, file), put(target.urls.web, web), put(target.urls.thumb, thumb)]);
         const { error } =
-            albumId === PORTFOLIO
-                ? await supabase.from('portfolio_photos').insert({ storage_key: target.key, width, height })
+            isSitePhotoFolder(albumId)
+                ? await supabase.from(SITE_PHOTOS[albumId]).insert({ storage_key: target.key, width, height })
                 : await supabase.from('photos').insert({ album_id: albumId, storage_key: target.key, width, height });
         if (error) throw error;
     } catch (error) {

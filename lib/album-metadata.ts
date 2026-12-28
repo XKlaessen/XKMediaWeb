@@ -14,7 +14,7 @@ interface Cover {
 const CACHE_SECONDS = 10 * 60;
 
 // Next vervangt openGraph uit de layout in zijn geheel. Zonder images hier is er dus ook geen foto.
-const OPEN_GRAPH = { type: 'website', siteName: 'XK Media', locale: 'nl_BE' } as const;
+const OPEN_GRAPH = { type: 'website', siteName: 'XKMedia', locale: 'nl_BE' } as const;
 const HIDDEN: Metadata = { robots: { index: false, follow: false }, openGraph: OPEN_GRAPH };
 
 // Omslagfoto's van openbare albums. Oudere foto's vallen af: daarvan bestaat alleen het grote origineel.

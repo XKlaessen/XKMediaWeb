@@ -1,6 +1,7 @@
 // src/app/albums/[slug]/page.tsx
 import type { Metadata } from 'next';
 import { albumMetadata } from '@/lib/album-metadata';
+import { siteTexts } from '@/lib/load-site-texts';
 import { photoLinks } from '@/lib/photo-links';
 import { supabaseForAlbumKey } from '@/lib/supabase';
 import { notFound } from 'next/navigation';
@@ -71,6 +72,8 @@ export default async function AlbumDetailPage({ params, searchParams }: PageProp
         console.error('Fout bij ophalen favorieten:', favoritesError.message);
     }
 
+    const texts = await siteTexts();
+
     return (
         <div className="min-h-screen bg-neutral-950 text-neutral-100 selection:bg-neutral-800">
             <Navbar />
@@ -82,8 +85,8 @@ export default async function AlbumDetailPage({ params, searchParams }: PageProp
                     <h1 className="text-3xl md:text-5xl font-bold tracking-tight text-white mb-4">
                         {album.title}
                     </h1>
-                    <p className="text-neutral-400">
-                        {album.is_public ? "Openbaar portfolio album" : "Exclusief klantenalbum"}
+                    <p className="text-neutral-400 break-words">
+                        {album.is_public ? texts.album_public : texts.album_private}
                     </p>
                     {!album.is_public && album.welcome_text && (
                         <p className="mt-6 max-w-2xl mx-auto text-neutral-300 leading-relaxed whitespace-pre-line break-words">
@@ -101,7 +104,9 @@ export default async function AlbumDetailPage({ params, searchParams }: PageProp
                                 De favorieten konden niet worden geladen. Vernieuw de pagina.
                             </p>
                         )}
-                        {favoriteRows && <FinishFavorites slug={slug} albumKey={String(key)} />}
+                        {favoriteRows && (
+                            <FinishFavorites slug={slug} albumKey={String(key)} intro={texts.favorites_intro} />
+                        )}
                         <PhotoGallery
                             title={album.title}
                             photos={photos}
