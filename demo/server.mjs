@@ -11,6 +11,7 @@ const DEFAULTS = {
     albums: () => ({ id: randomUUID(), access_key: randomUUID(), is_public: false, expires_at: null }),
     photos: () => ({ id: randomUUID(), image_url: null, storage_key: null, is_cover: false, position: null }),
     portfolio_photos: () => ({ id: randomUUID(), position: null }),
+    portfolio_texts: () => ({ id: randomUUID(), title: '', position: null }),
     photo_favorites: () => ({}),
 };
 
@@ -51,6 +52,7 @@ export async function startServer(port) {
             photos,
             photo_favorites: tables.photo_favorites.filter((row) => own.has(row.photo_id)),
             portfolio_photos: tables.portfolio_photos,
+            portfolio_texts: tables.portfolio_texts,
             own,
         };
     }
@@ -96,10 +98,14 @@ export async function startServer(port) {
             for (const photo of tables.photos) if (photo.album_id === body.p_album_id) photo.is_cover = photo.id === body.p_photo_id;
             return null;
         }
-        const rows = { set_photo_order: tables.photos, set_portfolio_order: tables.portfolio_photos }[name];
+        const rows = {
+            set_photo_order: tables.photos,
+            set_portfolio_order: [...tables.portfolio_photos, ...tables.portfolio_texts],
+        }[name];
         if (!rows) return undefined;
-        const changed = rows.filter((row) => body.p_photo_ids.includes(row.id));
-        for (const row of changed) row.position = body.p_photo_ids.indexOf(row.id) + 1;
+        const ids = body.p_ids ?? body.p_photo_ids;
+        const changed = rows.filter((row) => ids.includes(row.id));
+        for (const row of changed) row.position = ids.indexOf(row.id) + 1;
         return changed.length;
     }
 

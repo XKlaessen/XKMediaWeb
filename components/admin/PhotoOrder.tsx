@@ -8,7 +8,8 @@ import { supabase } from '@/lib/supabase-browser';
 
 interface PhotoOrderProps {
     albumId: string;
-    photos: { id: string; thumb: string | null; resized: boolean }[];
+    // Een item met text is een tekst in plaats van een foto (alleen bij het portfolio)
+    photos: { id: string; thumb: string | null; resized: boolean; text?: string }[];
     disabled?: boolean;
     onSaved: () => Promise<void>;
 }
@@ -17,6 +18,45 @@ const primaryButton =
     'text-xs bg-white text-neutral-950 font-semibold px-3 py-1.5 rounded hover:bg-neutral-200 transition-colors disabled:opacity-50 aria-disabled:opacity-50';
 const button =
     'text-xs bg-neutral-800 hover:bg-neutral-700 text-neutral-200 px-3 py-1.5 rounded transition-colors disabled:opacity-50 aria-disabled:opacity-50';
+
+// Het nummer van een foto. Typ een ander nummer om de foto meteen naar die plaats te verhuizen.
+function PlaceField({
+    number,
+    label,
+    locked,
+    onPlace,
+}: {
+    number: number;
+    label: string;
+    locked: boolean;
+    onPlace: (field: HTMLInputElement, place: number) => void;
+}) {
+    const [draft, setDraft] = useState<string | null>(null); // null = niet aan het typen
+
+    const commit = (field: HTMLInputElement) => {
+        if (draft === null) return;
+        setDraft(null);
+        if (/^\d+$/.test(draft)) onPlace(field, Number(draft));
+    };
+
+    return (
+        <input
+            type="text"
+            inputMode="numeric"
+            aria-label={label}
+            value={draft ?? number}
+            readOnly={locked}
+            onFocus={(e) => e.target.select()}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+                if (e.key === 'Enter') commit(e.currentTarget);
+                if (e.key === 'Escape') setDraft(null);
+            }}
+            onBlur={(e) => commit(e.currentTarget)}
+            className="w-12 bg-neutral-950 border border-neutral-800 rounded px-2 py-1 text-xs text-white focus:outline-none focus:border-neutral-600"
+        />
+    );
+}
 
 // Laat de beheerder de volgorde van de foto's kiezen. Er wordt pas iets bewaard bij opslaan.
 export default function PhotoOrder({ albumId, photos, disabled = false, onSaved }: PhotoOrderProps) {
@@ -63,13 +103,12 @@ export default function PhotoOrder({ albumId, photos, disabled = false, onSaved 
         next.splice(to, 0, id);
         flushSync(() => {
             setOrder(next);
-            announce(`Foto ${from + 1} staat nu op plaats ${to + 1} van ${next.length}.`);
+            announce(`${byId.get(id)?.text === undefined ? 'Foto' : 'Tekst'} ${from + 1} staat nu op plaats ${to + 1} van ${next.length}.`);
         });
         return true;
     };
 
-    const handleMove = (e: React.MouseEvent<HTMLButtonElement>, id: string, to: number) => {
-        const clicked = e.currentTarget;
+    const handleMove = (clicked: HTMLElement, id: string, to: number) => {
         if (!move(id, to)) return;
         // Verplaatsen in de pagina kan de focus wegnemen
         clicked.focus({ preventScroll: true });
@@ -88,7 +127,7 @@ export default function PhotoOrder({ albumId, photos, disabled = false, onSaved 
         try {
             const { data, error } =
                 albumId === PORTFOLIO
-                    ? await supabase.rpc('set_portfolio_order', { p_photo_ids: ids })
+                    ? await supabase.rpc('set_portfolio_order', { p_ids: ids })
                     : await supabase.rpc('set_photo_order', { p_album_id: albumId, p_photo_ids: ids });
             if (error) throw error;
             if (data !== ids.length) {
@@ -154,7 +193,7 @@ export default function PhotoOrder({ albumId, photos, disabled = false, onSaved 
             {order && (
                 <ol className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
                     {ids.map((id, index) => {
-                        const { thumb, resized } = byId.get(id)!;
+                        const { thumb, resized, text } = byId.get(id)!;
                         const number = index + 1;
                         const moves = [
                             { label: 'Naar voren', to: index - 1, possible: index > 0 },
@@ -191,7 +230,11 @@ export default function PhotoOrder({ albumId, photos, disabled = false, onSaved 
                                         target === id && dragged !== id ? 'border-white' : 'border-neutral-800'
                                     }`}
                                 >
-                                    {thumb ? (
+                                    {text !== undefined ? (
+                                        <p className="h-full p-3 text-xs text-neutral-200 break-words overflow-hidden">
+                                            {text}
+                                        </p>
+                                    ) : thumb ? (
                                         <Image
                                             src={thumb}
                                             unoptimized={resized}
@@ -205,15 +248,22 @@ export default function PhotoOrder({ albumId, photos, disabled = false, onSaved 
                                         <p className="p-3 text-xs text-neutral-500">Bestand niet gevonden</p>
                                     )}
                                 </div>
-                                <p className="text-xs text-neutral-400">{number}</p>
+                                <PlaceField
+                                    number={number}
+                                    label={`${text === undefined ? 'Foto' : 'Tekst'} ${number}: plaats`}
+                                    locked={locked}
+                                    onPlace={(field, place) =>
+                                        handleMove(field, id, Math.min(Math.max(place, 1), ids.length) - 1)
+                                    }
+                                />
                                 <div className="flex flex-wrap gap-1">
                                     {moves.map(({ label, to, possible }) => (
                                         <button
                                             key={label}
                                             type="button"
-                                            aria-label={`Foto ${number}: ${label.toLowerCase()}`}
+                                            aria-label={`${text === undefined ? 'Foto' : 'Tekst'} ${number}: ${label.toLowerCase()}`}
                                             aria-disabled={locked || !possible}
-                                            onClick={(e) => handleMove(e, id, to)}
+                                            onClick={(e) => handleMove(e.currentTarget, id, to)}
                                             className={button}
                                         >
                                             {label}

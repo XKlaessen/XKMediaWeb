@@ -3,7 +3,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import FavoriteButton from '@/components/FavoriteButton';
-import type { PortfolioText } from '@/lib/portfolio-texts';
 import { supabaseForAlbumKey } from '@/lib/supabase';
 
 export interface GalleryPhoto {
@@ -15,11 +14,18 @@ export interface GalleryPhoto {
     ratio?: number; // Breedte gedeeld door hoogte; dan komt de foto volledig in beeld in plaats van vierkant
 }
 
+export interface GalleryText {
+    id: string;
+    title: string; // Mag leeg zijn
+    body: string;
+    after: number; // Aantal foto's dat ervoor komt
+}
+
 interface PhotoGalleryProps {
     title: string;
     photos: GalleryPhoto[];
     favorites?: { albumKey: string; photoIds: string[] }; // Alleen bij privéalbums
-    texts?: PortfolioText[]; // Tekst tussen de foto's; alleen voor foto's met een ratio
+    texts?: GalleryText[]; // Tekst tussen de foto's; alleen voor foto's met een ratio
 }
 
 // Foto's met een ratio vullen samen rijen over de volle breedte, elk in hun eigen vorm. --row is de
@@ -159,14 +165,14 @@ export default function PhotoGallery({ title, photos: allPhotos, favorites, text
         if (Math.abs(dx) > SWIPE_DISTANCE && Math.abs(dx) > Math.abs(dy)) step(dx > 0 ? -1 : 1);
     };
 
-    // De teksten na dit aantal foto's; wat verder staat dan de laatste foto, komt achteraan
+    // De teksten die na dit aantal foto's komen
     const textsAfter = (count: number) =>
         texts
-            .filter(({ after }) => after === count || (count === photos.length && after > count))
-            .map(({ title: heading, text }) => (
-                <li key={heading} className={textClass}>
-                    <h2 className="text-xl font-semibold text-white">{heading}</h2>
-                    <p className="text-neutral-400 leading-relaxed whitespace-pre-line">{text}</p>
+            .filter(({ after }) => after === count)
+            .map(({ id, title: heading, body }) => (
+                <li key={id} className={textClass}>
+                    {heading && <h2 className="text-xl font-semibold text-white">{heading}</h2>}
+                    <p className="text-neutral-400 leading-relaxed whitespace-pre-line">{body}</p>
                 </li>
             ));
 

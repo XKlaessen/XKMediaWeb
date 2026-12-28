@@ -24,6 +24,12 @@ const PRIVATE_ALBUMS = [
     ['Bedrijfsfeest', 20, 15, 3, -5],
 ];
 const PORTFOLIO_COUNT = 18;
+// [aantal foto's dat ervoor komt, titel, tekst]
+const PORTFOLIO_TEXTS = [
+    [1, 'Mijn focus', 'Voorbeeldtekst. Vertel hier wat je het liefst fotografeert en waar je op let: het licht, de details of de sfeer van een plek. Twee of drie zinnen zijn genoeg.'],
+    [6, 'Mijn werkwijze', 'Voorbeeldtekst. Leg hier uit hoe je te werk gaat, van het eerste idee tot de afgewerkte foto.'],
+    [11, 'Samenwerken', 'Voorbeeldtekst. Vertel hier voor welke opdrachten mensen bij je terechtkunnen en wat ze mogen verwachten.'],
+];
 
 // Vaste id's, zodat links na een herstart blijven werken
 const uuid = (text) =>
@@ -63,7 +69,7 @@ async function loadPictures() {
 export async function createContent() {
     const pictures = await loadPictures();
     const pictureByKey = new Map();
-    const tables = { albums: [], photos: [], photo_favorites: [], portfolio_photos: [] };
+    const tables = { albums: [], photos: [], photo_favorites: [], portfolio_photos: [], portfolio_texts: [] };
     const now = Date.now();
     const at = (time) => new Date(time).toISOString();
 
@@ -108,11 +114,20 @@ export async function createContent() {
         tables.portfolio_photos.push({
             id: uuid(`portfolio ${i}`),
             storage_key,
-            position: i + 1,
+            position: i + 1 + PORTFOLIO_TEXTS.filter(([after]) => after <= i).length,
             created_at: at(now - i * 1000),
             width: picture.area.width,
             height: picture.area.height,
         });
     }
+    PORTFOLIO_TEXTS.forEach(([after, title, body], i) =>
+        tables.portfolio_texts.push({
+            id: uuid(`tekst ${title}`),
+            title,
+            body,
+            position: after + i + 1,
+            created_at: at(now),
+        }),
+    );
     return { tables, pictureByKey };
 }

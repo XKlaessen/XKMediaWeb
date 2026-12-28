@@ -9,6 +9,7 @@ The owner can choose the order in which the photos of an album are shown.
    - with a mouse: drag a photo onto another one; it takes that photo's place;
    - on touch or with the keyboard: "Naar voren" (one place forward), "Naar achteren" (one place back)
      or "Vooraan" (to the front).
+   - anywhere: type another number under the photo and press Enter to move it straight to that place.
 3. Click "Volgorde opslaan". Nothing is written before that. "Annuleren" discards the changes.
 
 If saving fails, an error appears and the new order stays on screen, so it can be saved again.

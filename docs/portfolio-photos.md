@@ -4,7 +4,7 @@ Photos on the homepage that do not belong to an album. The owner manages them in
 
 ## Managing them
 
-In the dashboard, open **Portfoliofoto's**. There you can add, delete and reorder photos. This works the same as in
+In the dashboard, open **Portfoliofoto's en teksten**. There you can add, delete and reorder photos. This works the same as in
 an album; see [photo-order.md](photo-order.md). New photos come first until you save an order. Changes are public
 immediately. Without photos, the section on the homepage disappears.
 
@@ -18,9 +18,13 @@ import PortfolioPhotos from '@/components/PortfolioPhotos';
 
 ## Text next to the photos
 
-Text blocks sit in the rows between the photos. Edit them in `lib/portfolio-texts.ts`: each has a title, a text and
-`after`, the number of photos that come before it. Add or remove blocks freely; use an empty list (`[]`) for none.
-Texts are not in the dashboard, so a change needs a push. They only show when there are portfolio photos.
+Text blocks sit in the rows between the photos. On the same dashboard page, under **Teksten**, you can add, change and
+delete them. The title is optional. A new line in the text is also a new line on the site; other formatting is not
+supported.
+
+Under **Volgorde**, photos and texts are in one list, so a text can go anywhere between the photos. A new text comes
+first until you save an order. Texts only show on the homepage when there are portfolio photos.
+
 Style them with `textClass` and `textsAfter` in `components/PhotoGallery.tsx`.
 
 ## The grid
@@ -43,11 +47,11 @@ For a logo or other images that rarely change, use the `public/` folder instead.
 | File | Contains |
 | --- | --- |
 | `components/PortfolioPhotos.tsx` | Loads and shows the photos |
-| `lib/portfolio-texts.ts` | The texts between the photos |
+| `components/admin/PortfolioTexts.tsx` | Adding and changing texts |
 | `app/page.tsx` | Where they are placed on the homepage |
 | `app/admin/portfolio/page.tsx` | The admin page |
-| `lib/portfolio.ts` | The name that replaces an album id in shared code |
-| `supabase/migrations/*_portfolio_photo*.sql` | Table, access rules, sizes and `set_portfolio_order()` |
+| `lib/portfolio.ts` | The name that replaces an album id in shared code; the shared order |
+| `supabase/migrations/*_portfolio_*.sql` | Tables, access rules, sizes and `set_portfolio_order()` |
 
 ## Limits
 

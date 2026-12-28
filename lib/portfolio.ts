@@ -1,3 +1,14 @@
 // Portfoliofoto's staan los van albums, in een eigen tabel. In de opslag en in de gedeelde
 // onderdelen (uploaden, volgorde) neemt deze naam de plaats in van een album-id.
 export const PORTFOLIO = 'portfolio';
+
+interface Placed {
+    position: number | null; // null = nog niet geordend; die staan vooraan, nieuwste eerst
+    created_at: string;
+}
+
+// Foto's en teksten staan in aparte tabellen, maar delen één volgorde
+export const inPortfolioOrder = <T extends Placed>(items: T[]): T[] =>
+    [...items].sort(
+        (a, b) => (a.position ?? 0) - (b.position ?? 0) || Date.parse(b.created_at) - Date.parse(a.created_at),
+    );
