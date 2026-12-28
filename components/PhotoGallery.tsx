@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import FavoriteButton from '@/components/FavoriteButton';
+import type { PortfolioText } from '@/lib/portfolio-texts';
 import { supabaseForAlbumKey } from '@/lib/supabase';
 
 export interface GalleryPhoto {
@@ -18,13 +19,16 @@ interface PhotoGalleryProps {
     title: string;
     photos: GalleryPhoto[];
     favorites?: { albumKey: string; photoIds: string[] }; // Alleen bij privéalbums
+    texts?: PortfolioText[]; // Tekst tussen de foto's; alleen voor foto's met een ratio
 }
 
 // Foto's met een ratio vullen samen rijen over de volle breedte, elk in hun eigen vorm. --row is de
 // hoogte waar een rij naar streeft: groter betekent minder foto's naast elkaar. gap is de tussenruimte.
 // Het lege vak achteraan voorkomt dat een onvolledige laatste rij op grote schermen wordt uitgerekt.
 const rowsClass =
-    'flex flex-wrap gap-4 md:gap-6 [--row:11rem] sm:[--row:12rem] lg:[--row:18rem] sm:after:content-[""] sm:after:grow-[100000]';
+    'flex flex-wrap items-center gap-4 md:gap-6 [--row:11rem] sm:[--row:12rem] lg:[--row:18rem] sm:after:content-[""] sm:after:grow-[100000]';
+// Een tekst neemt de plaats in van een liggende foto; op een telefoon de volle breedte
+const textClass = 'basis-full sm:basis-[max(17rem,calc(1.3*var(--row)))] grow-[130] min-w-0 py-4 sm:px-4 space-y-3';
 const squaresClass = 'grid grid-cols-1 md:grid-cols-3 gap-6';
 
 const SWIPE_DISTANCE = 50;
@@ -59,7 +63,7 @@ async function saveFavorite(client: ReturnType<typeof supabaseForAlbumKey>, phot
     return photo !== null;
 }
 
-export default function PhotoGallery({ title, photos: allPhotos, favorites }: PhotoGalleryProps) {
+export default function PhotoGallery({ title, photos: allPhotos, favorites, texts = [] }: PhotoGalleryProps) {
     const [favoriteIds, setFavoriteIds] = useState(() => new Set(favorites?.photoIds));
     // De foto's die favoriet waren toen het filter aanging; null = alles tonen. Wie een favoriet
     // weghaalt, houdt de foto in beeld, zodat er niets verspringt en je je kunt bedenken.
@@ -155,6 +159,17 @@ export default function PhotoGallery({ title, photos: allPhotos, favorites }: Ph
         if (Math.abs(dx) > SWIPE_DISTANCE && Math.abs(dx) > Math.abs(dy)) step(dx > 0 ? -1 : 1);
     };
 
+    // De teksten na dit aantal foto's; wat verder staat dan de laatste foto, komt achteraan
+    const textsAfter = (count: number) =>
+        texts
+            .filter(({ after }) => after === count || (count === photos.length && after > count))
+            .map(({ title: heading, text }) => (
+                <li key={heading} className={textClass}>
+                    <h2 className="text-xl font-semibold text-white">{heading}</h2>
+                    <p className="text-neutral-400 leading-relaxed whitespace-pre-line">{text}</p>
+                </li>
+            ));
+
     return (
         <>
             {favorites && (
@@ -172,38 +187,41 @@ export default function PhotoGallery({ title, photos: allPhotos, favorites }: Ph
             )}
 
             <ul className={photos.some((item) => item.ratio) ? rowsClass : squaresClass}>
+                {textsAfter(0)}
                 {photos.map((item, index) => (
-                    <li
-                        key={item.id}
-                        className="relative"
-                        // Maal 100, want met een totaal onder 1 vult een staande foto alleen de rij niet
-                        style={item.ratio ? { flex: `${item.ratio * 100} 1 calc(${item.ratio} * var(--row))` } : undefined}
-                    >
-                        <button
-                            type="button"
-                            onClick={() => show(index)}
-                            aria-label={`Bekijk foto ${item.number} van ${allPhotos.length} op volledig scherm`}
-                            style={{ aspectRatio: item.ratio ?? 1 }}
-                            className="group relative block w-full rounded-xl overflow-hidden bg-neutral-900 border border-neutral-800 shadow-lg cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                    <Fragment key={item.id}>
+                        <li
+                            className="relative"
+                            // Maal 100, want met een totaal onder 1 vult een staande foto alleen de rij niet
+                            style={item.ratio ? { flex: `${item.ratio * 100} 1 calc(${item.ratio} * var(--row))` } : undefined}
                         >
-                            <Image
-                                src={item.thumb}
-                                unoptimized={item.resized}
-                                alt=""
-                                fill
-                                sizes="(min-width: 1280px) 400px, (min-width: 768px) 33vw, 100vw"
-                                className="object-cover group-hover:scale-105 transition-transform duration-300"
-                            />
-                        </button>
-                        {favorites && (
-                            <FavoriteButton
-                                number={item.number}
-                                active={favoriteIds.has(item.id)}
-                                onToggle={() => toggleFavorite(item)}
-                                className={`${controlClass} absolute right-3 top-3 w-11 h-11 text-xl`}
-                            />
-                        )}
-                    </li>
+                            <button
+                                type="button"
+                                onClick={() => show(index)}
+                                aria-label={`Bekijk foto ${item.number} van ${allPhotos.length} op volledig scherm`}
+                                style={{ aspectRatio: item.ratio ?? 1 }}
+                                className="group relative block w-full rounded-xl overflow-hidden bg-neutral-900 border border-neutral-800 shadow-lg cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                            >
+                                <Image
+                                    src={item.thumb}
+                                    unoptimized={item.resized}
+                                    alt=""
+                                    fill
+                                    sizes="(min-width: 1280px) 400px, (min-width: 768px) 33vw, 100vw"
+                                    className="object-cover group-hover:scale-105 transition-transform duration-300"
+                                />
+                            </button>
+                            {favorites && (
+                                <FavoriteButton
+                                    number={item.number}
+                                    active={favoriteIds.has(item.id)}
+                                    onToggle={() => toggleFavorite(item)}
+                                    className={`${controlClass} absolute right-3 top-3 w-11 h-11 text-xl`}
+                                />
+                            )}
+                        </li>
+                        {textsAfter(index + 1)}
+                    </Fragment>
                 ))}
             </ul>
 

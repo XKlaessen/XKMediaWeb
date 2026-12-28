@@ -61,8 +61,21 @@ export default async function Home() {
                     </p>
                 </section>
 
+                {/* Portfoliofoto's uit het dashboard, los van de albums */}
+                <section aria-label="Portfolio">
+                    <PortfolioPhotos
+                        empty={
+                            !publicAlbums?.length && (
+                                <p className="text-neutral-500 text-center py-10">
+                                    Nog geen openbare albums gevonden in de databank.
+                                </p>
+                            )
+                        }
+                    />
+                </section>
+
                 {/* Overzicht van openbare albums / portfolio items */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="mt-20 grid grid-cols-1 md:grid-cols-3 gap-6 empty:hidden">
                     {publicAlbums?.map((album) => {
                         const cover = covers.get(album.id);
                         return (
@@ -89,19 +102,6 @@ export default async function Home() {
                         );
                     })}
                 </div>
-
-                {/* Portfoliofoto's uit het dashboard, los van de albums */}
-                <section aria-label="Portfolio" className="mt-6 empty:hidden">
-                    <PortfolioPhotos
-                        empty={
-                            !publicAlbums?.length && (
-                                <p className="text-neutral-500 text-center py-10">
-                                    Nog geen openbare albums gevonden in de databank.
-                                </p>
-                            )
-                        }
-                    />
-                </section>
             </main>
 
             {/* Footer */}

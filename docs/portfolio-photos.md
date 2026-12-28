@@ -16,6 +16,13 @@ immediately. Without photos, the section on the homepage disappears.
 import PortfolioPhotos from '@/components/PortfolioPhotos';
 ```
 
+## Text next to the photos
+
+Text blocks sit in the rows between the photos. Edit them in `lib/portfolio-texts.ts`: each has a title, a text and
+`after`, the number of photos that come before it. Add or remove blocks freely; use an empty list (`[]`) for none.
+Texts are not in the dashboard, so a change needs a push. They only show when there are portfolio photos.
+Style them with `textClass` and `textsAfter` in `components/PhotoGallery.tsx`.
+
 ## The grid
 
 Photos are shown whole, never cropped, in rows that fill the width. Photos in a row have the same height, and the saved
@@ -36,6 +43,7 @@ For a logo or other images that rarely change, use the `public/` folder instead.
 | File | Contains |
 | --- | --- |
 | `components/PortfolioPhotos.tsx` | Loads and shows the photos |
+| `lib/portfolio-texts.ts` | The texts between the photos |
 | `app/page.tsx` | Where they are placed on the homepage |
 | `app/admin/portfolio/page.tsx` | The admin page |
 | `lib/portfolio.ts` | The name that replaces an album id in shared code |

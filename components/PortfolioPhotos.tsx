@@ -1,6 +1,7 @@
 import { connection } from 'next/server';
 import PhotoGallery from '@/components/PhotoGallery';
 import { photoLinks } from '@/lib/photo-links';
+import { PORTFOLIO_TEXTS } from '@/lib/portfolio-texts';
 import { supabase } from '@/lib/supabase';
 
 async function portfolioPhotos() {
@@ -29,5 +30,5 @@ export default async function PortfolioPhotos({ empty = null }: { empty?: React.
     await connection();
 
     const photos = await portfolioPhotos();
-    return photos.length > 0 ? <PhotoGallery title="Portfolio" photos={photos} /> : empty;
+    return photos.length > 0 ? <PhotoGallery title="Portfolio" photos={photos} texts={PORTFOLIO_TEXTS} /> : empty;
 }
