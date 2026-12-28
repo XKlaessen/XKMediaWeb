@@ -23,8 +23,9 @@ const r2 = () =>
         region: 'auto',
     }));
 
+// R2_ENDPOINT wordt alleen door de demo gebruikt (zie docs/demo.md)
 const bucketUrl = () =>
-    `https://${setting('R2_ACCOUNT_ID')}.eu.r2.cloudflarestorage.com/${setting('R2_BUCKET')}`;
+    `${process.env.R2_ENDPOINT ?? `https://${setting('R2_ACCOUNT_ID')}.eu.r2.cloudflarestorage.com`}/${setting('R2_BUCKET')}`;
 
 // De kleinere versies zijn altijd JPG
 const objectName = (key: string, variant: Variant) =>

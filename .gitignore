@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# demo: eigen voorbeeldfoto's
+/demo/photos/*
+!/demo/photos/.gitkeep

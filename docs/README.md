@@ -3,6 +3,7 @@
 | Function | Guide |
 | --- | --- |
 | Cover photos on the homepage | [cover-photos.md](cover-photos.md) |
+| Demo with example content | [demo.md](demo.md) |
 | Portfolio photos without an album | [portfolio-photos.md](portfolio-photos.md) |
 | Copying the client link | [client-link.md](client-link.md) |
 | Expiry date for a client link | [link-expiry.md](link-expiry.md) |
