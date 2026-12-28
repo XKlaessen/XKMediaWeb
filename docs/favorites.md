@@ -9,8 +9,8 @@ On the page of a private album, under **Favorieten van de klant**, tick **De kla
 immediately; the client sees the hearts after reloading the page.
 
 Switching it off hides the hearts and the filter for the client. Choices already made are kept and stay visible to the
-owner. The switch only controls what the page shows: a client who still has the page open can keep choosing until they
-reload.
+owner. The database refuses changes while the switch is off, so a client who still has the
+page open sees a message that saving failed.
 
 ## What it does
 
