@@ -88,6 +88,7 @@ export async function createContent() {
             slug: title.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
             access_key: uuid(`sleutel ${title}`),
             is_public,
+            favorites_enabled: favorites > 0,
             expires_at: days === null ? null : at(now + days * DAY),
             created_at: at(now - number * DAY),
         });

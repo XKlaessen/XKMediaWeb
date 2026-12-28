@@ -59,8 +59,8 @@ export default async function AlbumDetailPage({ params, searchParams }: PageProp
     }));
     const downloadHrefs = photos.flatMap(({ downloadHref }) => downloadHref ?? []);
 
-    // 4. Favorieten horen alleen bij privéalbums; de sleutel geeft precies die van dit album vrij
-    const { data: favoriteRows, error: favoritesError } = album.is_public
+    // 4. Favorieten horen alleen bij privéalbums waar ze aanstaan; de sleutel geeft precies die van dit album vrij
+    const { data: favoriteRows, error: favoritesError } = album.is_public || !album.favorites_enabled
         ? { data: null, error: null }
         : await supabase.from('photo_favorites').select('photo_id');
 

@@ -8,7 +8,7 @@ import { createContent } from './content.mjs';
 const SIZES = { original: 2400, web: 2000, thumb: 1200 };
 const USER = { id: randomUUID(), aud: 'authenticated', role: 'authenticated', email: 'demo@example.com', app_metadata: {}, user_metadata: {}, created_at: new Date().toISOString() };
 const DEFAULTS = {
-    albums: () => ({ id: randomUUID(), access_key: randomUUID(), is_public: false, expires_at: null }),
+    albums: () => ({ id: randomUUID(), access_key: randomUUID(), is_public: false, expires_at: null, favorites_enabled: false }),
     photos: () => ({ id: randomUUID(), image_url: null, storage_key: null, is_cover: false, position: null }),
     portfolio_photos: () => ({ id: randomUUID(), position: null }),
     portfolio_texts: () => ({ id: randomUUID(), title: '', position: null }),

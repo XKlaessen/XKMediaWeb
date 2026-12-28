@@ -13,9 +13,12 @@ export interface FavoriteListPhoto {
 
 interface FavoriteListProps {
     photos: FavoriteListPhoto[]; // Alle foto's van het album, niet alleen de favorieten
+    enabled: boolean; // Uit: de klant ziet geen hartjes, gemaakte keuzes blijven bewaard
+    disabled?: boolean;
+    onToggle: (enabled: boolean) => Promise<void>;
 }
 
-export default function FavoriteList({ photos }: FavoriteListProps) {
+export default function FavoriteList({ photos, enabled, disabled, onToggle }: FavoriteListProps) {
     const [message, setMessage] = useState('');
 
     const favorites = photos.filter((photo) => photo.favorite);
@@ -50,6 +53,17 @@ export default function FavoriteList({ photos }: FavoriteListProps) {
                 )}
             </div>
 
+            <label className="flex items-center gap-3 text-sm text-neutral-300">
+                <input
+                    type="checkbox"
+                    checked={enabled}
+                    disabled={disabled}
+                    onChange={(e) => onToggle(e.target.checked)}
+                    className="w-4 h-4"
+                />
+                De klant kan favorieten kiezen
+            </label>
+
             <p role="status" className="text-sm text-neutral-400">
                 {message}
             </p>
@@ -77,7 +91,7 @@ export default function FavoriteList({ photos }: FavoriteListProps) {
                     ))}
                 </ul>
             ) : (
-                <p className="text-sm text-neutral-500">De klant heeft nog geen favorieten gekozen.</p>
+                enabled && <p className="text-sm text-neutral-500">De klant heeft nog geen favorieten gekozen.</p>
             )}
         </section>
     );

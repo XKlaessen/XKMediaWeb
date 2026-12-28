@@ -22,6 +22,7 @@ interface Album {
     access_key: string;
     is_public: boolean;
     expires_at: string | null;
+    favorites_enabled: boolean;
 }
 
 interface Photo {
@@ -36,7 +37,7 @@ interface Photo {
 
 async function loadAlbum(id: string): Promise<{ album: Album; photos: Photo[] } | null> {
     const [{ data: album }, { data: rows }, { data: favorites }, links] = await Promise.all([
-        supabase.from('albums').select('id, title, slug, access_key, is_public, expires_at').eq('id', id).maybeSingle(),
+        supabase.from('albums').select('id, title, slug, access_key, is_public, expires_at, favorites_enabled').eq('id', id).maybeSingle(),
         supabase
             .from('photos')
             .select('id, image_url, storage_key, is_cover')
@@ -311,7 +312,17 @@ export default function ManageAlbumPage() {
                 </section>
 
                 {!album.is_public && (
-                    <FavoriteList photos={photos.map((photo) => ({ ...photo, number: numbers.get(photo.id) ?? 0 }))} />
+                    <FavoriteList
+                        photos={photos.map((photo) => ({ ...photo, number: numbers.get(photo.id) ?? 0 }))}
+                        enabled={album.favorites_enabled}
+                        disabled={busy}
+                        onToggle={(favorites_enabled) =>
+                            run(
+                                () => updateAlbum({ favorites_enabled }),
+                                favorites_enabled ? 'Favorieten staan aan.' : 'Favorieten staan uit.',
+                            )
+                        }
+                    />
                 )}
 
                 <section className="p-6 rounded-xl border border-red-950 space-y-4">

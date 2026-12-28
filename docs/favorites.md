@@ -1,10 +1,20 @@
 # Favourites
 
 Clients can mark photos in a private album as favourites. The owner sees which photos they chose.
+This is off by default and can be switched on per album.
+
+## Switching it on
+
+On the page of a private album, under **Favorieten van de klant**, tick **De klant kan favorieten kiezen**. It saves
+immediately; the client sees the hearts after reloading the page.
+
+Switching it off hides the hearts and the filter for the client. Choices already made are kept and stay visible to the
+owner. The switch only controls what the page shows: a client who still has the page open can keep choosing until they
+reload.
 
 ## What it does
 
-- Each photo in a private album has a heart button, in the grid and in the full-screen viewer.
+- With favourites on, each photo in a private album has a heart button, in the grid and in the full-screen viewer.
 - There is one shared list per album. Everyone with the client link sees and changes the same list.
   Changes by someone else appear after reloading the page.
 - "Alleen favorieten" shows only the favourites. The viewer's previous and next buttons then follow that selection.
@@ -24,7 +34,8 @@ when photos are added, removed or reordered. Do that before the client chooses, 
 ## Setup
 
 The `photo_favorites` table and its access rules come from
-`supabase/migrations/20261228165621_covers_order_expiry_favorites.sql`. There are no other settings.
+`supabase/migrations/20261228165621_covers_order_expiry_favorites.sql`, and the switch
+(`albums.favorites_enabled`) from `20261228180559_album_favorites_enabled.sql`.
 
 ## Files
 
