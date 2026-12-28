@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
     if (album === PORTFOLIO) {
         const { data, error } = await supabase.from('portfolio_photos').select('id, storage_key');
         if (error) return refuse(error.message, 500);
-        return reply({ photos: await photoLinks(supabase, data.map((row) => ({ ...row, image_url: null })), true) });
+        return reply({ photos: await photoLinks(supabase, data.map((row) => ({ ...row, image_url: null }))) });
     }
     if (!UUID.test(album)) return refuse('ongeldig album', 400);
 
@@ -37,7 +37,7 @@ export async function GET(request: NextRequest) {
         .select('id, image_url, storage_key')
         .eq('album_id', album);
     if (error) return refuse(error.message, 500);
-    return reply({ photos: await photoLinks(supabase, data, false) });
+    return reply({ photos: await photoLinks(supabase, data) });
 }
 
 // Links om één foto te uploaden

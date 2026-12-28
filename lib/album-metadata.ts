@@ -83,7 +83,7 @@ export async function previewResponse(slug?: string): Promise<Response> {
     if (!photo) return noImage();
 
     try {
-        const [link] = await photoLinks(supabase, [photo], true);
+        const [link] = await photoLinks(supabase, [photo]);
         const file = await fetch(link.thumb, { cache: 'no-store' });
         if (!file.ok) throw new Error(`opslag gaf status ${file.status}`);
 

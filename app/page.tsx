@@ -21,7 +21,7 @@ async function albumCovers(): Promise<Map<string, PhotoLinks>> {
         if (error) throw error;
 
         const rows: { album_id: string; id: string; image_url: string | null; storage_key: string | null }[] = data;
-        const links = new Map((await photoLinks(supabase, rows, true)).map((link) => [link.id, link]));
+        const links = new Map((await photoLinks(supabase, rows)).map((link) => [link.id, link]));
         return new Map(
             rows.flatMap(({ album_id, id }) => {
                 const link = links.get(id);

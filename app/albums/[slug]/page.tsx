@@ -54,7 +54,7 @@ export default async function AlbumDetailPage({ params, searchParams }: PageProp
     }
 
     // Alleen klanten met een privéalbum kunnen de originele bestanden downloaden
-    const photos = (await photoLinks(supabase, photoRows ?? [], album.is_public)).map((photo) => ({
+    const photos = (await photoLinks(supabase, photoRows ?? [])).map((photo) => ({
         ...photo,
         downloadHref: album.is_public
             ? undefined

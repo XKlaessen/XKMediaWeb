@@ -15,7 +15,7 @@ async function loadPortfolio() {
         if (textRows.error) console.error('Fout bij ophalen portfolioteksten:', textRows.error.message);
 
         const rows = inPortfolioOrder(photoRows.data);
-        const photos = await photoLinks(supabase, rows.map((row) => ({ ...row, image_url: null })), true);
+        const photos = await photoLinks(supabase, rows.map((row) => ({ ...row, image_url: null })));
 
         // Bij elke tekst hoort het aantal foto's dat ervoor komt
         const photoIds = new Set(rows.map((row) => row.id));
