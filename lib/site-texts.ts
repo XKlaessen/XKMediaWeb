@@ -20,7 +20,7 @@ interface TextGroup {
 export const TEXT_GROUPS = [
     {
         id: 'home',
-        title: 'Homepagina',
+        title: 'Titel en tekst bovenaan',
         fields: [
             { key: 'home_title', label: 'Titel', value: 'Verhalen vastgelegd\nin beeld.', maxLength: 150, multiline: true },
             {
@@ -31,7 +31,6 @@ export const TEXT_GROUPS = [
                 multiline: true,
                 optional: true,
             },
-            { key: 'reviews_title', label: 'Titel boven de reviews', value: 'Reviews', maxLength: 100 },
             { key: 'home_tab', label: 'Titel in het browsertabblad en in Google', value: 'XKMedia | Fotografie', maxLength: 100 },
             {
                 key: 'home_description',
@@ -44,7 +43,7 @@ export const TEXT_GROUPS = [
     },
     {
         id: 'about',
-        title: 'Over mij',
+        title: 'Tekst',
         fields: [
             { key: 'about_title', label: 'Titel', value: 'Over mij', maxLength: 100 },
             {
@@ -66,8 +65,7 @@ export const TEXT_GROUPS = [
     },
     {
         id: 'services',
-        title: 'Diensten',
-        note: 'De diensten zelf wijzig je bij Diensten in het dashboard.',
+        title: 'Titel en tekst van de pagina',
         fields: [
             { key: 'services_title', label: 'Titel', value: 'Diensten', maxLength: 100 },
             { key: 'services_intro', label: 'Tekst onder de titel (mag leeg blijven)', value: '', maxLength: 1000, multiline: true, optional: true },
@@ -79,6 +77,11 @@ export const TEXT_GROUPS = [
                 multiline: true,
             },
         ],
+    },
+    {
+        id: 'reviews',
+        title: 'Titel van het onderdeel',
+        fields: [{ key: 'reviews_title', label: 'Titel boven de reviews', value: 'Reviews', maxLength: 100 }],
     },
     {
         id: 'contact',

@@ -20,6 +20,7 @@ interface TextListManagerProps {
     intro: string;
     singular: string; // een de-woord, bv. "dienst"
     plural: string;
+    children?: React.ReactNode; // Staat onder de lijst
     fields: Field[]; // het eerste veld is de naam van het item in de volgorde
 }
 
@@ -117,7 +118,7 @@ function ItemForm({
 }
 
 // Beheerpagina voor een lijst teksten: toevoegen, wijzigen, verwijderen en ordenen
-export default function TextListManager({ table, title, intro, singular, plural, fields }: TextListManagerProps) {
+export default function TextListManager({ table, title, intro, singular, plural, fields, children }: TextListManagerProps) {
     const [items, setItems] = useState<Item[]>([]);
     const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
     const [busy, setBusy] = useState(false);
@@ -266,6 +267,8 @@ export default function TextListManager({ table, title, intro, singular, plural,
                                 <p className="text-sm text-neutral-500">Nog geen {plural}.</p>
                             )}
                         </section>
+
+                        {children}
                     </>
                 )}
             </div>

@@ -4,7 +4,7 @@ Photos on the homepage that do not belong to an album. The owner manages them in
 
 ## Managing them
 
-In the dashboard, open **Portfoliofoto's en teksten**. There you can add, delete and reorder photos. This works the same as in
+In the dashboard, open **Homepagina**. There you can add, delete and reorder photos. This works the same as in
 an album; see [photo-order.md](photo-order.md). New photos come first until you save an order. Changes are public
 immediately. Without photos, the section on the homepage disappears.
 

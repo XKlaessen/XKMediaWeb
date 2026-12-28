@@ -2,7 +2,8 @@
 
 ## Texts
 
-In the dashboard, open **Teksten van de site**. Each block has its own **Opslaan** button. Changes show on the next
+Each text is on the dashboard page it belongs to: **Homepagina**, **Over mij**, **Diensten** or **Reviews**. All others
+are under **Overige teksten**; see [dashboard.md](dashboard.md). Each block has its own **Opslaan** button. Changes show on the next
 page visit; no deploy is needed.
 
 You can change the titles and introductions of the homepage, About, services and contact pages, the menu, two buttons,

@@ -6,8 +6,8 @@ The "Kopieer klantenlink" button copies that full link, ready to send to the cli
 
 ## How to use it
 
-1. Open the admin dashboard on the live website.
-2. Click "Kopieer klantenlink" next to a private album. Public albums do not have the button.
+1. Open the admin dashboard on the live website and click a private album.
+2. Click "Kopieer klantenlink" at the top. Public albums do not have the button.
 3. "Klantenlink gekopieerd." appears for a few seconds. Paste the link into your message.
 
 If the browser blocks copying, the link appears in a text field, already selected. Copy it with
@@ -18,7 +18,7 @@ that the link only works on your own computer. Copy from the live website for cl
 
 ## Expired links
 
-If an album's `expires_at` date has passed, the dashboard shows "Klantenlink verlopen" under the key.
+If an album's `expires_at` date has passed, the dashboard shows "Klantenlink verlopen" on its card.
 The button still copies the link, but the client cannot open the album with it. An empty
 `expires_at` means the link does not expire. The check runs when the album list loads, so reload the
 page to see a link that expired while the dashboard was open.
@@ -32,8 +32,9 @@ No environment variables. The `expires_at` column comes from the migration
 
 - `components/admin/CopyLinkButton.tsx`: behaviour and markup of the button, messages and text field.
   The optional `className` prop replaces the default classes of the button itself.
-- `app/admin/dashboard/page.tsx`: `loadAlbums` works out whether a link has expired; the album list
-  holds the markup for the button row and the "Klantenlink verlopen" text.
+- `app/admin/dashboard/page.tsx`: `loadAlbums` works out whether a link has expired; the album cards
+  hold the "Klantenlink verlopen" text.
+- `app/admin/albums/[id]/page.tsx`: where the button is.
 
 ## Limits
 

@@ -1,3 +1,4 @@
+import SiteTextSection from '@/components/admin/SiteTextSection';
 import TextListManager from '@/components/admin/TextListManager';
 
 export default function AdminServicesPage() {
@@ -13,6 +14,8 @@ export default function AdminServicesPage() {
                 { name: 'price', label: 'Prijs (mag leeg blijven)', maxLength: 100 },
                 { name: 'body', label: 'Beschrijving', maxLength: 2000, required: true, multiline: true },
             ]}
-        />
+        >
+            <SiteTextSection groupId="services" />
+        </TextListManager>
     );
 }

@@ -1,3 +1,4 @@
+import SiteTextSection from '@/components/admin/SiteTextSection';
 import TextListManager from '@/components/admin/TextListManager';
 
 export default function AdminReviewsPage() {
@@ -13,6 +14,8 @@ export default function AdminReviewsPage() {
                 { name: 'detail', label: 'Soort shoot (mag leeg blijven)', maxLength: 100 },
                 { name: 'body', label: 'Review', maxLength: 1000, required: true, multiline: true },
             ]}
-        />
+        >
+            <SiteTextSection groupId="reviews" />
+        </TextListManager>
     );
 }

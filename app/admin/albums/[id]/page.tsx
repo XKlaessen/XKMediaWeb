@@ -88,6 +88,7 @@ export default function ManageAlbumPage() {
     const [photos, setPhotos] = useState<Photo[]>([]);
     const [title, setTitle] = useState('');
     const [status, setStatus] = useState<'loading' | 'ready' | 'missing'>('loading');
+    const [order, setOrder] = useState<string[] | null>(null); // Niet null als de volgorde open staat
     const [busy, setBusy] = useState(false);
     const [message, setMessage] = useState('');
 
@@ -203,108 +204,25 @@ export default function ManageAlbumPage() {
                     </Link>
                     <h1 className="text-3xl font-bold text-white mt-4 break-words">{album.title}</h1>
                     <p className="text-sm text-neutral-400 mt-1">{album.is_public ? 'Openbaar album' : 'Privéalbum'}</p>
+                    <div className="flex flex-wrap items-start gap-2 mt-4">
+                        <a
+                            href={`/albums/${album.slug}${album.is_public ? '' : `?key=${album.access_key}`}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-xs bg-neutral-800 hover:bg-neutral-700 text-neutral-200 px-3 py-1.5 rounded transition-colors"
+                        >
+                            Bekijk album
+                        </a>
+                        {!album.is_public && <CopyLinkButton slug={album.slug} accessKey={album.access_key} />}
+                    </div>
                 </header>
 
-                <div role="status">
+                {/* Vast in beeld, want de pagina wordt lang */}
+                <div role="status" className="fixed inset-x-4 bottom-4 z-20 flex justify-center pointer-events-none">
                     {message && (
-                        <p className="p-4 rounded bg-neutral-900 border border-neutral-800 text-sm">{message}</p>
+                        <p className="p-4 rounded bg-neutral-900 border border-neutral-700 text-sm shadow-lg">{message}</p>
                     )}
                 </div>
-
-                <section className="bg-neutral-900 p-6 rounded-xl border border-neutral-800 space-y-6">
-                    <h2 className="text-xl font-semibold text-white">Gegevens</h2>
-
-                    <form onSubmit={handleRename}>
-                        <label htmlFor="title" className="block text-sm text-neutral-400 mb-2">
-                            Titel (de link van het album blijft hetzelfde)
-                        </label>
-                        <div className="flex gap-2">
-                            <input
-                                id="title"
-                                type="text"
-                                value={title}
-                                onChange={(e) => setTitle(e.target.value)}
-                                className="flex-1 min-w-0 bg-neutral-950 border border-neutral-800 rounded px-3 py-2 text-white focus:outline-none focus:border-neutral-600"
-                                required
-                            />
-                            <button
-                                type="submit"
-                                disabled={busy || !title.trim() || title.trim() === album.title}
-                                className="bg-white text-neutral-950 font-semibold px-4 py-2 rounded hover:bg-neutral-200 transition-colors disabled:opacity-50"
-                            >
-                                Opslaan
-                            </button>
-                        </div>
-                    </form>
-
-                    <div className="space-y-2">
-                        <p className="text-sm text-neutral-300">
-                            {album.is_public
-                                ? 'Iedereen ziet dit album op de homepagina. Maak je het privé, dan krijgt het een nieuwe klantenlink en werkt een eerdere klantenlink niet meer.'
-                                : 'Alleen wie de klantenlink heeft, ziet dit album. Maak je het openbaar, dan komt het op de homepagina.'}
-                            {album.welcome_text && ' De welkomsttekst wordt dan gewist.'}
-                        </p>
-                        {exposedFiles > 0 && (
-                            <p className="text-sm text-amber-300">
-                                Let op: {exposedFiles} {exposedFiles === 1 ? 'foto staat' : "foto's staan"} in de openbare
-                                opslag en {exposedFiles === 1 ? 'blijft' : 'blijven'} bereikbaar voor wie het directe adres
-                                kent. Upload ze hier opnieuw en verwijder de oude om ze echt privé te maken.
-                            </p>
-                        )}
-                        <div className="flex flex-wrap items-start gap-2">
-                            <button
-                                type="button"
-                                disabled={busy}
-                                onClick={handleVisibility}
-                                className="text-xs bg-neutral-800 hover:bg-neutral-700 text-neutral-200 px-3 py-1.5 rounded transition-colors disabled:opacity-50"
-                            >
-                                {album.is_public ? 'Privé maken' : 'Openbaar maken'}
-                            </button>
-                            <a
-                                href={`/albums/${album.slug}${album.is_public ? '' : `?key=${album.access_key}`}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-xs bg-neutral-800 hover:bg-neutral-700 text-neutral-200 px-3 py-1.5 rounded transition-colors"
-                            >
-                                Bekijk album
-                            </a>
-                            {!album.is_public && <CopyLinkButton slug={album.slug} accessKey={album.access_key} />}
-                        </div>
-                        {!album.is_public && (
-                            <p className="text-sm text-neutral-300">
-                                {album.last_viewed_at
-                                    ? `Laatst bekeken door de klant op ${formatMoment(album.last_viewed_at)}.`
-                                    : 'Nog niet bekeken door de klant.'}
-                            </p>
-                        )}
-                    </div>
-
-                    {!album.is_public && (
-                        <ExpirySetting
-                            expiresAt={album.expires_at}
-                            disabled={busy}
-                            onSave={(expires_at) =>
-                                run(
-                                    () => updateAlbum({ expires_at }),
-                                    expires_at ? 'Verloopdatum opgeslagen.' : 'Verloopdatum verwijderd.',
-                                )
-                            }
-                        />
-                    )}
-
-                    {!album.is_public && (
-                        <WelcomeText
-                            text={album.welcome_text}
-                            disabled={busy}
-                            onSave={(welcome_text) =>
-                                run(
-                                    () => updateAlbum({ welcome_text }),
-                                    welcome_text ? 'Welkomsttekst opgeslagen.' : 'Welkomsttekst verwijderd.',
-                                )
-                            }
-                        />
-                    )}
-                </section>
 
                 <section className="bg-neutral-900 p-6 rounded-xl border border-neutral-800 space-y-6">
                     <div className="flex flex-wrap justify-between items-start gap-4">
@@ -315,10 +233,11 @@ export default function ManageAlbumPage() {
                         />
                     </div>
 
-                    <PhotoOrder albumId={album.id} photos={photos} disabled={busy} onSaved={refresh} />
+                    <PhotoOrder albumId={album.id} photos={photos} disabled={busy} onSaved={refresh} onOrder={setOrder} />
 
                     {photos.length > 0 ? (
-                        <ul className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        // Verborgen tijdens het ordenen: dan staan de foto's hierboven. Getypte beschrijvingen blijven zo staan.
+                        <ul className={order ? 'hidden' : 'grid grid-cols-2 md:grid-cols-4 gap-4'}>
                             {photos.map((photo, index) => (
                                 <li key={photo.id} className="space-y-2">
                                     <div className="relative aspect-square rounded overflow-hidden bg-neutral-950 border border-neutral-800">
@@ -383,6 +302,92 @@ export default function ManageAlbumPage() {
                         }
                     />
                 )}
+
+                <section className="bg-neutral-900 p-6 rounded-xl border border-neutral-800 space-y-6">
+                    <h2 className="text-xl font-semibold text-white">Gegevens</h2>
+
+                    <form onSubmit={handleRename}>
+                        <label htmlFor="title" className="block text-sm text-neutral-400 mb-2">
+                            Titel (de link van het album blijft hetzelfde)
+                        </label>
+                        <div className="flex gap-2">
+                            <input
+                                id="title"
+                                type="text"
+                                value={title}
+                                onChange={(e) => setTitle(e.target.value)}
+                                className="flex-1 min-w-0 bg-neutral-950 border border-neutral-800 rounded px-3 py-2 text-white focus:outline-none focus:border-neutral-600"
+                                required
+                            />
+                            <button
+                                type="submit"
+                                disabled={busy || !title.trim() || title.trim() === album.title}
+                                className="bg-white text-neutral-950 font-semibold px-4 py-2 rounded hover:bg-neutral-200 transition-colors disabled:opacity-50"
+                            >
+                                Opslaan
+                            </button>
+                        </div>
+                    </form>
+
+                    <div className="space-y-2">
+                        <p className="text-sm text-neutral-300">
+                            {album.is_public
+                                ? 'Iedereen ziet dit album op de homepagina. Maak je het privé, dan krijgt het een nieuwe klantenlink en werkt een eerdere klantenlink niet meer.'
+                                : 'Alleen wie de klantenlink heeft, ziet dit album. Maak je het openbaar, dan komt het op de homepagina.'}
+                            {album.welcome_text && ' De welkomsttekst wordt dan gewist.'}
+                        </p>
+                        {exposedFiles > 0 && (
+                            <p className="text-sm text-amber-300">
+                                Let op: {exposedFiles} {exposedFiles === 1 ? 'foto staat' : "foto's staan"} in de openbare
+                                opslag en {exposedFiles === 1 ? 'blijft' : 'blijven'} bereikbaar voor wie het directe adres
+                                kent. Upload ze hier opnieuw en verwijder de oude om ze echt privé te maken.
+                            </p>
+                        )}
+                        <div className="flex flex-wrap items-start gap-2">
+                            <button
+                                type="button"
+                                disabled={busy}
+                                onClick={handleVisibility}
+                                className="text-xs bg-neutral-800 hover:bg-neutral-700 text-neutral-200 px-3 py-1.5 rounded transition-colors disabled:opacity-50"
+                            >
+                                {album.is_public ? 'Privé maken' : 'Openbaar maken'}
+                            </button>
+                        </div>
+                        {!album.is_public && (
+                            <p className="text-sm text-neutral-300">
+                                {album.last_viewed_at
+                                    ? `Laatst bekeken door de klant op ${formatMoment(album.last_viewed_at)}.`
+                                    : 'Nog niet bekeken door de klant.'}
+                            </p>
+                        )}
+                    </div>
+
+                    {!album.is_public && (
+                        <ExpirySetting
+                            expiresAt={album.expires_at}
+                            disabled={busy}
+                            onSave={(expires_at) =>
+                                run(
+                                    () => updateAlbum({ expires_at }),
+                                    expires_at ? 'Verloopdatum opgeslagen.' : 'Verloopdatum verwijderd.',
+                                )
+                            }
+                        />
+                    )}
+
+                    {!album.is_public && (
+                        <WelcomeText
+                            text={album.welcome_text}
+                            disabled={busy}
+                            onSave={(welcome_text) =>
+                                run(
+                                    () => updateAlbum({ welcome_text }),
+                                    welcome_text ? 'Welkomsttekst opgeslagen.' : 'Welkomsttekst verwijderd.',
+                                )
+                            }
+                        />
+                    )}
+                </section>
 
                 <section className="p-6 rounded-xl border border-red-950 space-y-4">
                     <h2 className="text-xl font-semibold text-white">Album verwijderen</h2>

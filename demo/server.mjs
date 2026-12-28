@@ -141,6 +141,7 @@ export async function startServer(port) {
         if (method !== 'GET' && !mayWrite) return [403, { code: '42501', message: 'geen toegang' }];
 
         if (method === 'POST') {
+            const added = [];
             for (const values of [body].flat()) {
                 const row = { ...DEFAULTS[table](), created_at: new Date().toISOString(), ...values };
                 if (table === 'photo_favorites') {
@@ -151,13 +152,15 @@ export async function startServer(port) {
                 // Een tekst met dezelfde key wordt vervangen, zoals bij upsert
                 if (table === 'site_texts') tables.site_texts = tables.site_texts.filter((other) => other.key !== row.key);
                 tables[table].push(row);
+                added.push(row);
             }
-            return [201, null];
+            if (!request.headers.prefer?.includes('return=representation')) return [201, null];
+            return [201, request.headers.accept?.includes('vnd.pgrst.object') ? added[0] : added];
         }
 
         let rows = view[table];
         for (const [name, value] of url.searchParams) {
-            if (!['select', 'order', 'limit', 'columns'].includes(name)) rows = rows.filter((row) => matches(row, name, value));
+            if (!/^(select|columns|(photos\.)?(order|limit))$/.test(name)) rows = rows.filter((row) => matches(row, name, value));
         }
         if (method === 'PATCH') for (const row of rows) Object.assign(row, body);
         if (method === 'DELETE') {
@@ -174,6 +177,13 @@ export async function startServer(port) {
         if (limit) rows = rows.slice(0, Number(limit));
         if (url.searchParams.get('select')?.includes('photos(count)')) {
             rows = rows.map((album) => ({ ...album, photos: [{ count: tables.photos.filter((p) => p.album_id === album.id).length }] }));
+        }
+        if (url.searchParams.get('select')?.includes('photos(id')) {
+            // Alleen de omslag van elk album
+            rows = rows.map((album) => {
+                const photos = tables.photos.filter((p) => p.album_id === album.id).sort(inOrder);
+                return { ...album, photos: [photos.find((p) => p.is_cover) ?? photos[0]].filter(Boolean) };
+            });
         }
         if (request.headers.accept?.includes('vnd.pgrst.object')) {
             return rows.length === 1 ? [200, rows[0]] : [406, { code: 'PGRST116', message: 'geen of meer dan één rij', details: `The result contains ${rows.length} rows` }];

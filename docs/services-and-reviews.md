@@ -12,6 +12,8 @@ In the dashboard, open **Diensten** or **Reviews**. Both pages work the same way
 - "Volgorde wijzigen" appears from two items on and works as described in [photo-order.md](photo-order.md).
   A new item comes first until an order is saved.
 
+At the bottom of each page you can change the title of the services page or of the reviews section.
+
 Changes are public on the next page load; no deploy is needed.
 
 **Only publish real reviews, with the client's permission**, including permission for the name you show. The site does

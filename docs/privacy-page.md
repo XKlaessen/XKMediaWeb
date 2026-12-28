@@ -5,7 +5,7 @@ point, not legal advice, and nobody has checked it for legal completeness.
 
 ## Before it goes live
 
-In the dashboard, open **Teksten van de site** and fill in the block **Gegevens op de privacypagina**. What you save there
+In the dashboard, open **Overige teksten** and fill in the block **Gegevens op de privacypagina**. What you save there
 is public straight away. While a field is empty, on the published site:
 
 - the page asks search engines not to index it and is not in the sitemap;

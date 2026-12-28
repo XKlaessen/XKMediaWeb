@@ -1,4 +1,5 @@
 // Bestandsbeheer voor de beheerder. De geheime sleutels van de opslag blijven op de server.
+import type { SupabaseClient } from '@supabase/supabase-js';
 import type { NextRequest } from 'next/server';
 import { photoLinks } from '@/lib/photo-links';
 import { isSitePhotoFolder, SITE_PHOTOS } from '@/lib/portfolio';
@@ -19,10 +20,35 @@ async function adminClient() {
     return data === true ? supabase : null;
 }
 
-// Links om de foto's van een album, het portfolio of Over mij te tonen
+// Per album-id een link naar de omslag: de gekozen foto, of anders de eerste
+async function covers(supabase: SupabaseClient) {
+    const { data, error } = await supabase
+        .from('albums')
+        .select('id, photos(id, image_url, storage_key)')
+        .order('is_cover', { referencedTable: 'photos', ascending: false })
+        .order('position', { referencedTable: 'photos', ascending: true, nullsFirst: true })
+        .order('created_at', { referencedTable: 'photos', ascending: false })
+        .limit(1, { referencedTable: 'photos' });
+    if (error) return refuse(error.message, 500);
+
+    const links = await photoLinks(supabase, data.flatMap((album) => album.photos));
+    const byId = new Map(links.map(({ id, thumb, resized }) => [id, { thumb, resized }]));
+    return reply({
+        covers: Object.fromEntries(
+            data.flatMap(({ id, photos }) => {
+                const link = photos[0] && byId.get(photos[0].id);
+                return link ? [[id, link]] : [];
+            }),
+        ),
+    });
+}
+
+// Links om de foto's van een album, het portfolio of Over mij te tonen, of met ?covers alle omslagen
 export async function GET(request: NextRequest) {
     const supabase = await adminClient();
     if (!supabase) return refuse('geen toegang', 403);
+
+    if (request.nextUrl.searchParams.has('covers')) return covers(supabase);
 
     const album = request.nextUrl.searchParams.get('album') ?? '';
     if (isSitePhotoFolder(album)) {

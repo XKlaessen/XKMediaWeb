@@ -5,6 +5,7 @@ import AdminPage from '@/components/admin/AdminPage';
 import PhotoOrder from '@/components/admin/PhotoOrder';
 import PortfolioPreview, { type PreviewItem } from '@/components/admin/PortfolioPreview';
 import PortfolioTexts, { type PortfolioText, type TextValues } from '@/components/admin/PortfolioTexts';
+import SiteTextSection from '@/components/admin/SiteTextSection';
 import StarToggle from '@/components/admin/StarToggle';
 import SitePhotoList, { loadSitePhotos, type SitePhoto } from '@/components/admin/SitePhotoList';
 import { inPortfolioOrder, PORTFOLIO } from '@/lib/portfolio';
@@ -83,8 +84,8 @@ export default function PortfolioPage() {
 
     return (
         <AdminPage
-            title="Portfoliofoto's en teksten"
-            intro="Deze foto's en teksten staan op de homepagina, los van je albums. Wijzigingen zijn meteen zichtbaar."
+            title="Homepagina"
+            intro="De titel, foto's en teksten van de homepagina. De foto's staan los van je albums. Wijzigingen zijn meteen zichtbaar."
             status={status}
             message={message}
             aside={
@@ -144,6 +145,7 @@ export default function PortfolioPage() {
                 run={run}
                 onDraft={(id, values) => setDrafts((current) => ({ ...current, [id ?? NEW_TEXT]: values }))}
             />
+            <SiteTextSection groupId="home" />
         </AdminPage>
     );
 }

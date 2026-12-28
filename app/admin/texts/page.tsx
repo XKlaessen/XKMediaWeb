@@ -11,16 +11,19 @@ const load = async () => {
 };
 const EMPTY = withDefaults(null);
 
+// De teksten die geen eigen beheerpagina hebben. De andere staan bij Homepagina, Over mij, Diensten en Reviews.
+const GROUPS = TEXT_GROUPS.filter(({ id }) => ['contact', 'menu', 'albums', 'privacy'].includes(id));
+
 export default function TextsPage() {
     const { data: texts, status } = useAdminData(load, EMPTY);
 
     return (
         <AdminPage
-            title="Teksten van de site"
-            intro="De vaste teksten per pagina. Sla elk blok apart op; wijzigingen zijn meteen zichtbaar."
+            title="Overige teksten"
+            intro="Contact, menu, voettekst, albumpagina's en privacy. Sla elk blok apart op; wijzigingen zijn meteen zichtbaar."
             status={status}
         >
-            {TEXT_GROUPS.map((group) => (
+            {GROUPS.map((group) => (
                 <SiteTextForm key={group.id} group={group} texts={texts} />
             ))}
         </AdminPage>
