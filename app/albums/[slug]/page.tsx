@@ -2,8 +2,8 @@
 import { withPhotoSrc } from '@/lib/photos';
 import { supabaseForAlbumKey } from '@/lib/supabase';
 import { notFound } from 'next/navigation';
-import Image from 'next/image';
 import Navbar from '@/components/Navbar';
+import PhotoGallery from '@/components/PhotoGallery';
 
 interface PageProps {
     params: Promise<{ slug: string }>;
@@ -40,7 +40,14 @@ export default async function AlbumDetailPage({ params, searchParams }: PageProp
         console.error("Fout bij ophalen foto's:", photosError.message);
     }
 
-    const photos = await withPhotoSrc(supabase, photoRows ?? []);
+    // Alleen klanten met een privéalbum kunnen de originele bestanden downloaden
+    const photos = (await withPhotoSrc(supabase, photoRows ?? [])).map(({ id, src }) => ({
+        id,
+        src,
+        downloadHref: album.is_public
+            ? undefined
+            : `/albums/${encodeURIComponent(slug)}/download?${new URLSearchParams({ photo: id, key: String(key) })}`,
+    }));
 
     return (
         <div className="min-h-screen bg-neutral-950 text-neutral-100 selection:bg-neutral-800">
@@ -58,27 +65,13 @@ export default async function AlbumDetailPage({ params, searchParams }: PageProp
                 </div>
 
                 {/* Foto Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    {photos.length > 0 ? (
-                        photos.map((photo) => (
-                            <div
-                                key={photo.id}
-                                className="relative aspect-square rounded-xl overflow-hidden bg-neutral-900 border border-neutral-800 shadow-lg"
-                            >
-                                <Image
-                                    src={photo.src}
-                                    alt={album.title}
-                                    fill
-                                    className="object-cover w-full h-full hover:scale-105 transition-transform duration-300"
-                                />
-                            </div>
-                        ))
-                    ) : (
-                        <p className="text-neutral-500 col-span-3 text-center py-10">
-                            Dit album bevat nog geen foto&apos;s.
-                        </p>
-                    )}
-                </div>
+                {photos.length > 0 ? (
+                    <PhotoGallery title={album.title} photos={photos} />
+                ) : (
+                    <p className="text-neutral-500 text-center py-10">
+                        Dit album bevat nog geen foto&apos;s.
+                    </p>
+                )}
             </main>
 
             {/* Footer */}

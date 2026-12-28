@@ -52,6 +52,21 @@ function fileLocation(imageUrl: string): { bucket: string; path: string } | null
     return { bucket: PUBLIC_BUCKET, path: decodeURIComponent(url.pathname.slice(PUBLIC_PATH.length)) };
 }
 
+// Maakt een link waarmee de browser het originele bestand opslaat. null als dat niet kan.
+export async function downloadUrl(client: SupabaseClient, imageUrl: string, name: string): Promise<string | null> {
+    const location = fileLocation(imageUrl);
+    if (!location) return null;
+
+    const extension = location.path.match(/\.[a-z0-9]+$/i)?.[0].toLowerCase() ?? '';
+    const options = { download: `${name}${extension}` };
+    const bucket = client.storage.from(location.bucket);
+    if (location.bucket === PUBLIC_BUCKET) return bucket.getPublicUrl(location.path, options).data.publicUrl;
+
+    const { data, error } = await bucket.createSignedUrl(location.path, 60, options);
+    if (error) console.error('Fout bij maken van downloadlink:', error.message);
+    return data?.signedUrl ?? null;
+}
+
 async function deleteBatch(client: SupabaseClient, photos: PhotoRow[]) {
     const ids = photos.map((photo) => photo.id);
     const urls = photos.flatMap((photo) => (photo.image_url ? [photo.image_url] : []));
