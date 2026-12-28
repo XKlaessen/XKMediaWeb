@@ -56,6 +56,7 @@ export async function uploadPhoto(albumId: string, file: File) {
     const image = await createImageBitmap(file).catch(() => {
         throw new Error('dit bestand kan niet als foto worden gelezen');
     });
+    const { width, height } = image;
     let web: Blob, thumb: Blob;
     try {
         web = await resize(image, WEB_SIZE);
@@ -76,7 +77,7 @@ export async function uploadPhoto(albumId: string, file: File) {
         await Promise.all([put(target.urls.original, file), put(target.urls.web, web), put(target.urls.thumb, thumb)]);
         const { error } =
             albumId === PORTFOLIO
-                ? await supabase.from('portfolio_photos').insert({ storage_key: target.key })
+                ? await supabase.from('portfolio_photos').insert({ storage_key: target.key, width, height })
                 : await supabase.from('photos').insert({ album_id: albumId, storage_key: target.key });
         if (error) throw error;
     } catch (error) {

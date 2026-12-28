@@ -7,11 +7,14 @@ async function portfolioPhotos() {
     try {
         const { data, error } = await supabase
             .from('portfolio_photos')
-            .select('id, storage_key')
+            .select('id, storage_key, width, height')
             .order('position', { ascending: true, nullsFirst: true })
             .order('created_at', { ascending: false });
         if (error) throw error;
-        return await photoLinks(supabase, data.map((row) => ({ ...row, image_url: null })), true);
+
+        const ratios = new Map(data.map((row) => [row.id, row.width / row.height]));
+        const links = await photoLinks(supabase, data.map((row) => ({ ...row, image_url: null })), true);
+        return links.map((link) => ({ ...link, ratio: ratios.get(link.id) }));
     } catch (error) {
         const reason = error && typeof error === 'object' && 'message' in error ? error.message : 'onbekende fout';
         console.error("Fout bij ophalen portfoliofoto's:", reason);

@@ -11,6 +11,7 @@ export interface GalleryPhoto {
     thumb: string;
     resized: boolean;
     downloadHref?: string; // Alleen bij privéalbums
+    ratio?: number; // Breedte gedeeld door hoogte; dan komt de foto volledig in beeld in plaats van vierkant
 }
 
 interface PhotoGalleryProps {
@@ -18,6 +19,13 @@ interface PhotoGalleryProps {
     photos: GalleryPhoto[];
     favorites?: { albumKey: string; photoIds: string[] }; // Alleen bij privéalbums
 }
+
+// Foto's met een ratio vullen samen rijen over de volle breedte, elk in hun eigen vorm. --row is de
+// hoogte waar een rij naar streeft: groter betekent minder foto's naast elkaar. gap is de tussenruimte.
+// Het lege vak achteraan voorkomt dat een onvolledige laatste rij op grote schermen wordt uitgerekt.
+const rowsClass =
+    'flex flex-wrap gap-4 md:gap-6 [--row:11rem] sm:[--row:12rem] lg:[--row:18rem] sm:after:content-[""] sm:after:grow-[100000]';
+const squaresClass = 'grid grid-cols-1 md:grid-cols-3 gap-6';
 
 const SWIPE_DISTANCE = 50;
 
@@ -163,14 +171,20 @@ export default function PhotoGallery({ title, photos: allPhotos, favorites }: Ph
                 </div>
             )}
 
-            <ul className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <ul className={photos.some((item) => item.ratio) ? rowsClass : squaresClass}>
                 {photos.map((item, index) => (
-                    <li key={item.id} className="relative">
+                    <li
+                        key={item.id}
+                        className="relative"
+                        // Maal 100, want met een totaal onder 1 vult een staande foto alleen de rij niet
+                        style={item.ratio ? { flex: `${item.ratio * 100} 1 calc(${item.ratio} * var(--row))` } : undefined}
+                    >
                         <button
                             type="button"
                             onClick={() => show(index)}
                             aria-label={`Bekijk foto ${item.number} van ${allPhotos.length} op volledig scherm`}
-                            className="group relative block w-full aspect-square rounded-xl overflow-hidden bg-neutral-900 border border-neutral-800 shadow-lg cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                            style={{ aspectRatio: item.ratio ?? 1 }}
+                            className="group relative block w-full rounded-xl overflow-hidden bg-neutral-900 border border-neutral-800 shadow-lg cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
                         >
                             <Image
                                 src={item.thumb}

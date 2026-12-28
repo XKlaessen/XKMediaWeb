@@ -16,8 +16,18 @@ immediately. Without photos, the section on the homepage disappears.
 import PortfolioPhotos from '@/components/PortfolioPhotos';
 ```
 
-It uses the same grid and full-screen viewer as the albums (`components/PhotoGallery.tsx`), so restyling that
-component changes both. To give the portfolio its own look, replace `<PhotoGallery>` in `PortfolioPhotos.tsx`.
+## The grid
+
+Photos are shown whole, never cropped, in rows that fill the width. Photos in a row have the same height, and the saved
+order runs from left to right. An incomplete last row keeps its normal size; on phones it fills the width.
+
+The look is set in `rowsClass` in `components/PhotoGallery.tsx`:
+
+- `gap-4 md:gap-6`: the space between photos, on phones and on larger screens.
+- `--row`: the height a row aims for. Larger means bigger photos and fewer next to each other.
+
+Albums use the same component with square tiles (`squaresClass`). The rounded corners, border and full-screen viewer are
+shared. The size of each photo is stored at upload, so the page does not jump while loading.
 
 For a logo or other images that rarely change, use the `public/` folder instead.
 
@@ -29,7 +39,7 @@ For a logo or other images that rarely change, use the `public/` folder instead.
 | `app/page.tsx` | Where they are placed on the homepage |
 | `app/admin/portfolio/page.tsx` | The admin page |
 | `lib/portfolio.ts` | The name that replaces an album id in shared code |
-| `supabase/migrations/*_portfolio_photos.sql` | Table, access rules and `set_portfolio_order()` |
+| `supabase/migrations/*_portfolio_photo*.sql` | Table, access rules, sizes and `set_portfolio_order()` |
 
 ## Limits
 
