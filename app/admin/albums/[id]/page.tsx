@@ -6,8 +6,9 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import ConfirmButton from '@/components/ConfirmButton';
 import PhotoUpload from '@/components/PhotoUpload';
-import { deleteAlbum, deletePhotos, isPublicFile, withPhotoSrc } from '@/lib/photos';
+import { deleteAlbum, deletePhotos, isPublicFile } from '@/lib/photos';
 import { supabase } from '@/lib/supabase-browser';
+import { removeStoredFiles } from '@/lib/upload';
 
 interface Album {
     id: string;
@@ -20,22 +21,32 @@ interface Album {
 interface Photo {
     id: string;
     image_url: string | null;
-    src: string | null; // null als het bestand ontbreekt
+    storage_key: string | null;
+    thumb: string | null; // null als het bestand ontbreekt
+    resized: boolean;
 }
 
 async function loadAlbum(id: string): Promise<{ album: Album; photos: Photo[] } | null> {
-    const [{ data: album }, { data: rows }] = await Promise.all([
+    const [{ data: album }, { data: rows }, links] = await Promise.all([
         supabase.from('albums').select('id, title, slug, access_key, is_public').eq('id', id).maybeSingle(),
         supabase
             .from('photos')
-            .select('id, image_url')
+            .select('id, image_url, storage_key')
             .eq('album_id', id)
             .order('created_at', { ascending: false }),
+        fetch(`/admin/files?album=${id}`)
+            .then((response) => (response.ok ? response.json() : null))
+            .catch(() => null),
     ]);
     if (!album || !rows) return null;
 
-    const sources = new Map((await withPhotoSrc(supabase, rows)).map((photo) => [photo.id, photo.src]));
-    return { album, photos: rows.map((row) => ({ ...row, src: sources.get(row.id) ?? null })) };
+    const byId = new Map<string, Pick<Photo, 'thumb' | 'resized'>>(
+        (links?.photos ?? []).map((link: Photo) => [link.id, { thumb: link.thumb, resized: link.resized }]),
+    );
+    return {
+        album,
+        photos: rows.map((row) => ({ ...row, ...(byId.get(row.id) ?? { thumb: null, resized: false }) })),
+    };
 }
 
 const errorText = (error: unknown) =>
@@ -109,7 +120,7 @@ export default function ManageAlbumPage() {
         setBusy(true);
         setMessage('');
         try {
-            await deleteAlbum(supabase, id);
+            await deleteAlbum(supabase, id, removeStoredFiles);
             router.push('/admin/dashboard');
         } catch (error) {
             setMessage(`Niet gelukt: ${errorText(error)}`);
@@ -224,9 +235,10 @@ export default function ManageAlbumPage() {
                             {photos.map((photo, index) => (
                                 <li key={photo.id} className="space-y-2">
                                     <div className="relative aspect-square rounded overflow-hidden bg-neutral-950 border border-neutral-800">
-                                        {photo.src ? (
+                                        {photo.thumb ? (
                                             <Image
-                                                src={photo.src}
+                                                src={photo.thumb}
+                                                unoptimized={photo.resized}
                                                 alt={`Foto ${index + 1}`}
                                                 fill
                                                 sizes="(min-width: 768px) 200px, 50vw"
@@ -241,7 +253,7 @@ export default function ManageAlbumPage() {
                                         question="Deze foto definitief verwijderen?"
                                         confirmLabel="Ja, verwijderen"
                                         disabled={busy}
-                                        onConfirm={() => run(() => deletePhotos(supabase, [photo]), 'Foto verwijderd.')}
+                                        onConfirm={() => run(() => deletePhotos(supabase, [photo], removeStoredFiles), 'Foto verwijderd.')}
                                     />
                                 </li>
                             ))}

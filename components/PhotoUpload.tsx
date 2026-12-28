@@ -1,39 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { supabase } from '@/lib/supabase-browser';
-
-// Alleen formaten die browsers kunnen tonen (dus geen HEIC of RAW)
-const EXTENSIONS: Record<string, string> = {
-    'image/jpeg': 'jpg',
-    'image/png': 'png',
-    'image/webp': 'webp',
-    'image/avif': 'avif',
-};
+import { EXTENSIONS, uploadPhoto } from '@/lib/upload';
 
 interface PhotoUploadProps {
     albumId: string;
     onUploaded: () => Promise<void>;
-}
-
-// Zet het bestand in de privébucket en koppelt het daarna aan het album.
-// Geeft een foutmelding terug, of null als het gelukt is.
-async function uploadPhoto(albumId: string, file: File): Promise<string | null> {
-    const extension = EXTENSIONS[file.type];
-    if (!extension) return 'bestandstype niet ondersteund (gebruik JPG, PNG, WebP of AVIF)';
-
-    // Een unieke naam voorkomt dat foto's met dezelfde bestandsnaam botsen
-    const path = `${albumId}/${crypto.randomUUID()}.${extension}`;
-
-    const { error: uploadError } = await supabase.storage
-        .from('client-albums')
-        .upload(path, file, { contentType: file.type });
-    if (uploadError) return uploadError.message;
-
-    const { error: rowError } = await supabase
-        .from('photos')
-        .insert({ album_id: albumId, image_url: path });
-    return rowError ? rowError.message : null;
 }
 
 export default function PhotoUpload({ albumId, onUploaded }: PhotoUploadProps) {
@@ -54,10 +26,10 @@ export default function PhotoUpload({ albumId, onUploaded }: PhotoUploadProps) {
         for (const [index, file] of files.entries()) {
             setProgress(`Uploaden ${index + 1} van ${files.length}...`);
             try {
-                const error = await uploadPhoto(albumId, file);
-                if (error) failed.push(`${file.name}: ${error}`);
-            } catch {
-                failed.push(`${file.name}: uploaden mislukt`);
+                await uploadPhoto(albumId, file);
+            } catch (error) {
+                const reason = error && typeof error === 'object' && 'message' in error ? error.message : 'onbekende fout';
+                failed.push(`${file.name}: uploaden mislukt, ${reason}`);
             }
         }
 

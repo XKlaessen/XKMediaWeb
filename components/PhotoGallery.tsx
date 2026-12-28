@@ -6,6 +6,8 @@ import Image from 'next/image';
 export interface GalleryPhoto {
     id: string;
     src: string;
+    thumb: string;
+    resized: boolean;
     downloadHref?: string; // Alleen bij privéalbums
 }
 
@@ -80,7 +82,8 @@ export default function PhotoGallery({ title, photos }: PhotoGalleryProps) {
                             className="group relative block w-full aspect-square rounded-xl overflow-hidden bg-neutral-900 border border-neutral-800 shadow-lg cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
                         >
                             <Image
-                                src={item.src}
+                                src={item.thumb}
+                                unoptimized={item.resized}
                                 alt=""
                                 fill
                                 sizes="(min-width: 1280px) 400px, (min-width: 768px) 33vw, 100vw"
@@ -135,6 +138,7 @@ export default function PhotoGallery({ title, photos }: PhotoGalleryProps) {
                             <Image
                                 key={photo.id}
                                 src={photo.src}
+                                unoptimized={photo.resized}
                                 alt={`${title}, foto ${current + 1}`}
                                 fill
                                 sizes="100vw"

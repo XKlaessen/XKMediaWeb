@@ -1,7 +1,8 @@
 // src/app/albums/[slug]/page.tsx
-import { withPhotoSrc } from '@/lib/photos';
+import { photoLinks } from '@/lib/photo-links';
 import { supabaseForAlbumKey } from '@/lib/supabase';
 import { notFound } from 'next/navigation';
+import AlbumDownload from '@/components/AlbumDownload';
 import Navbar from '@/components/Navbar';
 import PhotoGallery from '@/components/PhotoGallery';
 
@@ -41,13 +42,13 @@ export default async function AlbumDetailPage({ params, searchParams }: PageProp
     }
 
     // Alleen klanten met een privéalbum kunnen de originele bestanden downloaden
-    const photos = (await withPhotoSrc(supabase, photoRows ?? [])).map(({ id, src }) => ({
-        id,
-        src,
+    const photos = (await photoLinks(supabase, photoRows ?? [], album.is_public)).map((photo) => ({
+        ...photo,
         downloadHref: album.is_public
             ? undefined
-            : `/albums/${encodeURIComponent(slug)}/download?${new URLSearchParams({ photo: id, key: String(key) })}`,
+            : `/albums/${encodeURIComponent(slug)}/download?${new URLSearchParams({ photo: photo.id, key: String(key) })}`,
     }));
+    const downloadHrefs = photos.flatMap(({ downloadHref }) => downloadHref ?? []);
 
     return (
         <div className="min-h-screen bg-neutral-950 text-neutral-100 selection:bg-neutral-800">
@@ -62,6 +63,7 @@ export default async function AlbumDetailPage({ params, searchParams }: PageProp
                     <p className="text-neutral-400">
                         {album.is_public ? "Openbaar portfolio album" : "Exclusief klantenalbum"}
                     </p>
+                    {downloadHrefs.length > 0 && <AlbumDownload name={slug} hrefs={downloadHrefs} />}
                 </div>
 
                 {/* Foto Grid */}

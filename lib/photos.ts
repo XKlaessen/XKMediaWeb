@@ -9,6 +9,7 @@ const BATCH_SIZE = 50; // Houdt de adressen van databaseverzoeken kort genoeg
 interface PhotoRow {
     id: string;
     image_url: string | null;
+    storage_key: string | null; // Foto in R2; oudere foto's hebben alleen image_url
 }
 
 const isUrl = (value: string) => /^https?:\/\//i.test(value);
@@ -67,7 +68,9 @@ export async function downloadUrl(client: SupabaseClient, imageUrl: string, name
     return data?.signedUrl ?? null;
 }
 
-async function deleteBatch(client: SupabaseClient, photos: PhotoRow[]) {
+type RemoveStored = (keys: string[]) => Promise<void>;
+
+async function deleteBatch(client: SupabaseClient, photos: PhotoRow[], removeStored: RemoveStored) {
     const ids = photos.map((photo) => photo.id);
     const urls = photos.flatMap((photo) => (photo.image_url ? [photo.image_url] : []));
 
@@ -91,29 +94,32 @@ async function deleteBatch(client: SupabaseClient, photos: PhotoRow[]) {
         if (error) throw error;
     }
 
+    const keys = photos.flatMap((photo) => (photo.storage_key ? [photo.storage_key] : []));
+    if (keys.length > 0) await removeStored(keys);
+
     const { data, error } = await client.from('photos').delete().in('id', ids).select('id');
     if (error) throw error;
     if (data.length !== ids.length) throw new Error("niet alle foto's konden worden verwijderd");
 }
 
 // Verwijdert foto's en hun bestanden definitief. Gooit een fout als dat niet lukt.
-export async function deletePhotos(client: SupabaseClient, photos: PhotoRow[]) {
+export async function deletePhotos(client: SupabaseClient, photos: PhotoRow[], removeStored: RemoveStored) {
     for (let i = 0; i < photos.length; i += BATCH_SIZE) {
-        await deleteBatch(client, photos.slice(i, i + BATCH_SIZE));
+        await deleteBatch(client, photos.slice(i, i + BATCH_SIZE), removeStored);
     }
 }
 
 // Verwijdert een album met alle foto's en bestanden definitief.
-export async function deleteAlbum(client: SupabaseClient, albumId: string) {
+export async function deleteAlbum(client: SupabaseClient, albumId: string, removeStored: RemoveStored) {
     while (true) {
         const { data, error } = await client
             .from('photos')
-            .select('id, image_url')
+            .select('id, image_url, storage_key')
             .eq('album_id', albumId)
             .limit(500);
         if (error) throw error;
         if (data.length === 0) break;
-        await deletePhotos(client, data);
+        await deletePhotos(client, data, removeStored);
     }
 
     const { data, error } = await client.from('albums').delete().eq('id', albumId).select('id');
