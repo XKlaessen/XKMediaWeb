@@ -1,8 +1,10 @@
 'use client';
 
+import { useState } from 'react';
 import AdminPage from '@/components/admin/AdminPage';
 import PhotoOrder from '@/components/admin/PhotoOrder';
-import PortfolioTexts, { type PortfolioText } from '@/components/admin/PortfolioTexts';
+import PortfolioPreview, { type PreviewItem } from '@/components/admin/PortfolioPreview';
+import PortfolioTexts, { type PortfolioText, type TextValues } from '@/components/admin/PortfolioTexts';
 import StarToggle from '@/components/admin/StarToggle';
 import SitePhotoList, { loadSitePhotos, type SitePhoto } from '@/components/admin/SitePhotoList';
 import { inPortfolioOrder, PORTFOLIO } from '@/lib/portfolio';
@@ -15,6 +17,7 @@ interface Portfolio {
     texts: (PortfolioText & { position: number | null; created_at: string })[];
 }
 
+const NEW_TEXT = 'new'; // Plaats van een nog niet toegevoegde tekst bij de drafts
 const EMPTY: Portfolio = { photos: [], stars: [], texts: [] };
 
 async function load(): Promise<Portfolio | null> {
@@ -29,6 +32,9 @@ async function load(): Promise<Portfolio | null> {
 export default function PortfolioPage() {
     const { data, status, busy, message, refresh, run } = useAdminData(load, EMPTY);
     const { photos, stars, texts } = data;
+    // Wat nog niet is opgeslagen, voor het voorbeeld
+    const [order, setOrder] = useState<string[] | null>(null);
+    const [drafts, setDrafts] = useState<Record<string, TextValues>>({});
 
     const setStar = (id: string, featured: boolean) =>
         run(
@@ -50,12 +56,59 @@ export default function PortfolioPage() {
         ...texts.map((text) => ({ ...text, thumb: null, resized: true, text: text.title || text.body })),
     ]);
 
+    // Het voorbeeld volgt de volgorde en teksten zoals ze nu op het scherm staan
+    const place = new Map(order?.map((id, index) => [id, index]));
+    const ordered = order ? [...items].sort((a, b) => (place.get(a.id) ?? -1) - (place.get(b.id) ?? -1)) : items;
+    const newText = drafts[NEW_TEXT]?.body.trim() ? drafts[NEW_TEXT] : null;
+    const preview: PreviewItem[] = [
+        ...(newText ? [{ id: NEW_TEXT, ...newText }] : []), // Een nieuwe tekst komt vooraan
+        ...ordered.flatMap((item): PreviewItem[] => {
+            if ('body' in item) {
+                const { title, body } = drafts[item.id] ?? item;
+                return [{ id: item.id, title: title.trim(), body: body.trim() }];
+            }
+            // Een foto zonder bestand staat ook niet op de site
+            if (!item.thumb) return [];
+            const ratio = item.width && item.height ? item.width / item.height : 1;
+            return [{ id: item.id, thumb: item.thumb, ratio, featured: stars.includes(item.id) }];
+        }),
+    ];
+    const unsaved =
+        newText !== null ||
+        ordered.some((item, index) => item.id !== items[index].id) ||
+        texts.some(({ id, title, body }) => {
+            const draft = drafts[id];
+            return draft && (draft.title.trim() !== title || draft.body.trim() !== body);
+        });
+
     return (
         <AdminPage
             title="Portfoliofoto's en teksten"
             intro="Deze foto's en teksten staan op de homepagina, los van je albums. Wijzigingen zijn meteen zichtbaar."
             status={status}
             message={message}
+            aside={
+                <section
+                    aria-labelledby="preview-title"
+                    className="bg-neutral-900 p-4 rounded-xl border border-neutral-800 space-y-3"
+                >
+                    <h2 id="preview-title" className="text-xl font-semibold text-white">
+                        Voorbeeld
+                    </h2>
+                    <p className="text-xs text-neutral-400">
+                        {unsaved
+                            ? 'Met wijzigingen die nog niet zijn opgeslagen. Bezoekers zien die nog niet.'
+                            : 'Zo staat het nu op de homepagina, op een computer.'}
+                    </p>
+                    <div className="bg-neutral-950 rounded p-3">
+                        {photos.length > 0 ? (
+                            <PortfolioPreview items={preview} />
+                        ) : (
+                            <p className="text-xs text-neutral-500">Er zijn nog geen foto&apos;s.</p>
+                        )}
+                    </div>
+                </section>
+            }
         >
             {items.length > 1 && (
                 <section className="bg-neutral-900 p-6 rounded-xl border border-neutral-800 space-y-6">
@@ -66,7 +119,7 @@ export default function PortfolioPage() {
                             volgorde vlak voor of na staat.
                         </p>
                     </div>
-                    <PhotoOrder albumId={PORTFOLIO} photos={items} disabled={busy} onSaved={refresh} />
+                    <PhotoOrder albumId={PORTFOLIO} photos={items} disabled={busy} onSaved={refresh} onOrder={setOrder} />
                 </section>
             )}
             <SitePhotoList
@@ -85,7 +138,12 @@ export default function PortfolioPage() {
                 )}
                 run={run}
             />
-            <PortfolioTexts texts={texts} disabled={busy} run={run} />
+            <PortfolioTexts
+                texts={texts}
+                disabled={busy}
+                run={run}
+                onDraft={(id, values) => setDrafts((current) => ({ ...current, [id ?? NEW_TEXT]: values }))}
+            />
         </AdminPage>
     );
 }

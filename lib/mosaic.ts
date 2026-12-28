@@ -21,6 +21,7 @@ const STAR_WIDTH = 0.64; // De breedte waar een blikvanger naar streeft
 const MAX_ROW = 5; // Hoogstens zoveel items in een rij
 const MAX_STACK = 3; // Hoogstens zoveel items naast een blikvanger
 const TEXT_RATIO = 1.6; // De vorm van het vak van een korte tekst
+const TEXT_RATIOS = [TEXT_RATIO, 2, 2.5, 3.2]; // In een rij krijgt een lange tekst een breder vak
 
 // Server en browser ronden soms net anders af. Zonder deze marge kiezen ze bij een gelijke stand een
 // verschillende indeling, en dan verspringt de pagina.
@@ -28,21 +29,11 @@ const MARGIN = 1e-6;
 
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
 
-// Geschatte vorm van een tekst bij deze breedte: een lange tekst krijgt een hoger vak
-function textRatio(text: string, width: number) {
-    const pixels = Math.max(width * 1000, 120);
-    const lines = sum(text.split('\n').map((line) => Math.max(1, Math.ceil((line.length * 8) / (pixels - 32)))));
-    return Math.min(TEXT_RATIO, pixels / (lines * 26 + 50));
-}
-
-// De vorm van elk item. Die van een tekst hangt af van zijn breedte, en die weer van de andere items.
-function solveRatios(items: MosaicItem[], widthOf: (ratios: number[], index: number) => number) {
-    let ratios = items.map((item) => item.ratio ?? TEXT_RATIO);
-    for (let round = 0; round < 4; round++) {
-        const previous = ratios;
-        ratios = items.map((item, i) => item.ratio ?? textRatio(item.text ?? '', widthOf(previous, i)));
-    }
-    return ratios;
+// Geschatte hoogte van een tekst bij deze breedte
+function textHeight(text: string, width: number) {
+    const pixels = Math.max(width * 1000 - 32, 60);
+    const lines = sum(text.split('\n').map((line) => Math.max(1, Math.ceil((line.length * 8) / pixels))));
+    return (lines * 26 + 50) / 1000;
 }
 
 function rowOption(items: MosaicItem[], start: number): { cost: number; block: MosaicBlock } | null {
@@ -50,13 +41,22 @@ function rowOption(items: MosaicItem[], start: number): { cost: number; block: M
     // Een blikvanger staat nooit klein tussen andere foto's in een rij
     if (stars > 0 && (stars < items.length || stars > 2)) return null;
 
-    const ratios = solveRatios(items, (current, i) => current[i] / sum(current));
-    const height = 1 / sum(ratios);
     const texts = items.filter((item) => item.ratio === undefined).length;
-    let cost = stars > 0 ? 0.6 : Math.log(height / ROW_HEIGHT) ** 2;
+    // Het smalste vak waarin de teksten niet hoger worden dan de foto's
+    let ratios: number[] = [];
+    let overflow = 0;
+    for (const textRatio of TEXT_RATIOS) {
+        ratios = items.map((item) => item.ratio ?? textRatio);
+        const total = sum(ratios);
+        const needed = items.map((item) => (item.ratio ? 0 : textHeight(item.text ?? '', textRatio / total)));
+        overflow = Math.max(0, ...needed.map((height) => height - 1 / total));
+        if (overflow === 0) break;
+    }
+    const height = 1 / sum(ratios);
+    let cost = (stars > 0 ? 0.6 : Math.log(height / ROW_HEIGHT) ** 2) + overflow * 5;
     if (texts === items.length) cost += 1;
     else if (texts > 0 && items.length === 2) cost += 0.3; // Half leeg
-    if (height > MAX_HEIGHT) cost += 1;
+    if (height > MAX_HEIGHT) cost += 2.5; // Laat links en rechts ruimte leeg
     return {
         cost: cost * items.length,
         block: { type: 'row', start, ratios, width: Math.min(1, MAX_HEIGHT / height) },
@@ -71,17 +71,27 @@ function starOption(items: MosaicItem[], start: number, side: 'left' | 'right') 
 
     // De kolom is even hoog als de blikvanger als: breedte ster / ratio = som van (breedte kolom / ratio's)
     const stackWidth = (ratios: number[]) => 1 / (1 + ratio * sum(ratios.map((r) => 1 / r)));
-    const ratios = solveRatios(others, stackWidth);
-    const width = 1 - stackWidth(ratios);
+    // Het vak van een tekst wordt hoger als de kolom smaller is, en omgekeerd
+    let ratios = others.map((item) => item.ratio ?? TEXT_RATIO);
+    for (let round = 0; round < 4; round++) {
+        const column = stackWidth(ratios);
+        ratios = others.map(
+            (item) => item.ratio ?? Math.min(TEXT_RATIO, column / textHeight(item.text ?? '', column)),
+        );
+    }
+    const column = stackWidth(ratios);
+    const width = 1 - column;
     const height = width / ratio;
 
-    let cost = ((width - STAR_WIDTH) * 4) ** 2 + Math.max(0, height - 0.55) * 4;
-    if (width < 0.5) cost += 0.6;
+    // Een staande blikvanger is smaller, anders wordt hij te hoog
+    const target = Math.min(STAR_WIDTH, 0.65 * ratio);
+    let cost = ((width - target) * 4) ** 2 + Math.max(0, height - 0.55) * 4;
+    if (width < 0.4) cost += 2; // Dan valt de foto ernaast meer op dan de blikvanger
+    if (column < 0.24 && others.some((item) => item.ratio === undefined)) cost += 1.5; // Te smal voor een tekst
     if (others.every((item) => item.ratio === undefined)) cost += 0.2;
     // Dezelfde berekening, nu met de tussenruimte erbij
     const gaps = 1 + ratio * (others.length - 1);
-    const share = stackWidth(ratios);
-    const stack = `calc(${(share * 100).toFixed(4)}% - ${(share * gaps).toFixed(5)} * var(--gap))`;
+    const stack = `calc(${(column * 100).toFixed(4)}% - ${(column * gaps).toFixed(5)} * var(--gap))`;
     const block: MosaicBlock = { type: 'star', start, count: items.length, side, stack };
     return { cost: cost * items.length, block };
 }

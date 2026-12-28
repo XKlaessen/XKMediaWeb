@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import Image from 'next/image';
 import { ABOUT, PORTFOLIO } from '@/lib/portfolio';
@@ -29,6 +29,7 @@ interface PhotoOrderProps {
     }[];
     disabled?: boolean;
     onSaved: () => Promise<void>;
+    onOrder?: (ids: string[] | null) => void; // De nog niet opgeslagen volgorde, null als dit gesloten is
 }
 
 const primaryButton =
@@ -76,7 +77,7 @@ function PlaceField({
 }
 
 // Laat de beheerder de volgorde van de foto's kiezen. Er wordt pas iets bewaard bij opslaan.
-export default function PhotoOrder({ albumId, photos, disabled = false, onSaved }: PhotoOrderProps) {
+export default function PhotoOrder({ albumId, photos, disabled = false, onSaved, onOrder }: PhotoOrderProps) {
     const [order, setOrder] = useState<string[] | null>(null); // null = gesloten
     const [saving, setSaving] = useState(false);
     const [notice, setNotice] = useState({ nr: 0, text: '', error: false });
@@ -84,6 +85,8 @@ export default function PhotoOrder({ albumId, photos, disabled = false, onSaved 
     const [target, setTarget] = useState<string | null>(null);
     const openButton = useRef<HTMLButtonElement>(null);
     const panel = useRef<HTMLDivElement>(null);
+
+    useEffect(() => onOrder?.(order), [order, onOrder]);
 
     const locked = disabled || saving;
 

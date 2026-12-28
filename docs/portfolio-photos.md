@@ -8,6 +8,15 @@ In the dashboard, open **Portfoliofoto's en teksten**. There you can add, delete
 an album; see [photo-order.md](photo-order.md). New photos come first until you save an order. Changes are public
 immediately. Without photos, the section on the homepage disappears.
 
+## Preview in the dashboard
+
+The page shows a small version of the portfolio as it looks on a computer. It follows the order and texts while you change
+them, before you save. The line above it says whether visitors already see this. Stars, new photos and deleted photos are
+saved right away, so the preview shows them after saving.
+
+The preview uses the same layout code as the site (`lib/mosaic.ts`) but has its own markup in
+`components/admin/PortfolioPreview.tsx`. When you restyle the photos or texts in `PhotoGallery.tsx`, change it there too.
+
 ## Using them on another page
 
 `<PortfolioPhotos />` shows the photos wherever you place it:
@@ -39,7 +48,8 @@ On screens from 1024 pixels wide, `lib/mosaic.ts` arranges the photos and texts:
 - Stars alternate between left and right where the order allows it.
 - Everything else fills rows across the full width. Photos are shown whole, never cropped, in the saved order.
 - Two stars in a row with nothing between them can end up side by side, at the same size. Leave two or three photos
-  between stars for the best result, and use landscape photos: a portrait star becomes very tall.
+  between stars for the best result, and use landscape photos: a portrait star is narrower, and a landscape photo beside
+  it can end up larger.
 
 The numbers at the top of `lib/mosaic.ts` control the look, such as `STAR_WIDTH` and `ROW_HEIGHT`. The space between
 photos is `--gap` in `mosaicClass` and `gap-4 md:gap-6` in `rowsClass`, in `components/PhotoGallery.tsx`.
@@ -58,6 +68,7 @@ For a logo or other images that rarely change, use the `public/` folder instead.
 | --- | --- |
 | `components/PortfolioPhotos.tsx` | Loads and shows the photos |
 | `components/admin/PortfolioTexts.tsx` | Adding and changing texts |
+| `components/admin/PortfolioPreview.tsx` | The preview in the dashboard |
 | `lib/mosaic.ts` | Arranges photos and texts on large screens |
 | `components/admin/StarToggle.tsx` | The button that makes a photo a star |
 | `app/page.tsx` | Where they are placed on the homepage |
