@@ -52,6 +52,12 @@ export const TEXT_GROUPS = [
         ],
     },
     {
+        // Geen tekst maar een keuze op de beheerpagina Homepagina, dus zonder eigen invulveld
+        id: 'home_choices',
+        title: 'Keuzes voor de homepagina',
+        fields: [{ key: 'home_photo', label: 'Id van de openingsfoto', value: '', maxLength: 36, optional: true }],
+    },
+    {
         id: 'about',
         title: 'Tekst',
         fields: [

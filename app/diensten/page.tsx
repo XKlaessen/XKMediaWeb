@@ -44,7 +44,7 @@ export default async function ServicesPage() {
             <Navbar />
 
             <main className="max-w-7xl mx-auto px-6 py-16">
-                <h1 className="section-title text-3xl md:text-4xl text-white mb-8">{texts.services_title}</h1>
+                <h1 className="text-3xl md:text-4xl text-white mb-8">{texts.services_title}</h1>
                 {texts.services_intro && (
                     <p className="max-w-3xl mb-12 text-lg text-neutral-200 leading-relaxed whitespace-pre-line break-words">{texts.services_intro}</p>
                 )}

@@ -28,7 +28,7 @@ export default async function AlbumsPage() {
             <Navbar />
 
             <main className="max-w-7xl mx-auto px-6 py-16">
-                <h1 className="section-title text-3xl md:text-4xl text-white mb-10 break-words">{texts.all_albums}</h1>
+                <h1 className="text-3xl md:text-4xl text-white mb-10 break-words">{texts.all_albums}</h1>
                 {albums ? (
                     <AlbumTiles albums={albums} titleTag="h2" />
                 ) : (

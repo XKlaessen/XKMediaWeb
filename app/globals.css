@@ -21,11 +21,6 @@
   /* Donkerder, zodat witte tekst op een knop leesbaar blijft */
   --gradient-button: linear-gradient(90deg, #d42a1c, #c3126b 45%, #6a2be0 75%, #1c51fd);
 
-  /* Het licht bovenaan: rood van links, blauw van rechts. Het laatste getal is de sterkte */
-  --light-left: rgb(240 40 40 / 0.34);
-  --light-middle: rgb(150 30 200 / 0.22);
-  --light-right: rgb(28 81 253 / 0.4);
-
   --font-title: var(--font-archivo);
   --title-weight: 800;
   --title-case: uppercase; /* none: gewone letters */
@@ -60,14 +55,6 @@
 }
 
 @layer components {
-  .site {
-    background-image:
-      radial-gradient(55rem 34rem at 4% 0, var(--light-left), transparent 70%),
-      radial-gradient(60rem 38rem at 96% 4rem, var(--light-right), transparent 70%),
-      radial-gradient(40rem 26rem at 52% 0, var(--light-middle), transparent 70%);
-    background-repeat: no-repeat;
-  }
-
   .btn {
     display: inline-block;
     border-radius: var(--corner);
@@ -80,16 +67,6 @@
   .group:hover .btn {
     background: var(--gradient-button);
     color: #fff;
-  }
-
-  /* Lijn in de kleuren van het logo onder een titel */
-  .section-title::after {
-    content: "";
-    display: block;
-    width: 4rem;
-    height: 3px;
-    margin-top: 0.9rem;
-    background: var(--gradient);
   }
 
   /* Titelletter voor iets dat geen kop is, zoals een prijs */
@@ -131,16 +108,15 @@
     inset: 12px;
   }
 
-  /* De grote hoekjes rond de titel van de homepagina */
-  .hero {
-    position: relative;
-    padding: 3.5rem 2rem;
-  }
-  .hero.frame::after {
+  /* De opening van de homepagina: grote hoekjes, en een donkere laag zodat de titel op elke foto leesbaar is */
+  .opening.frame::after {
     --size: 64px;
     --line: 4px;
-    inset: 0;
+    inset: 1.25rem;
     background: var(--gradient);
+  }
+  .opening-shade {
+    background: linear-gradient(to top, rgb(0 0 0 / 0.88), rgb(0 0 0 / 0.62) 45%, transparent 85%);
   }
 }
 

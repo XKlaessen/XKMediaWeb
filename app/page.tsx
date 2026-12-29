@@ -6,8 +6,10 @@ import AlbumPicks from '@/components/AlbumPicks';
 import AlbumTiles from '@/components/AlbumTiles';
 import Footer from '@/components/Footer';
 import Navbar from '@/components/Navbar';
+import Opening from '@/components/Opening';
 import PortfolioPhotos from '@/components/PortfolioPhotos';
 import Reviews from '@/components/Reviews';
+import { loadPortfolio } from '@/lib/load-portfolio';
 import { siteTexts } from '@/lib/load-site-texts';
 import { publicAlbums } from '@/lib/public-albums';
 
@@ -26,69 +28,58 @@ export default async function Home() {
     // Haal de albums op bij elk bezoek, zodat wijzigingen meteen zichtbaar zijn op de live site
     await connection();
 
-    const [allAlbums, texts] = await Promise.all([publicAlbums(), siteTexts()]);
+    const [allAlbums, texts, { opening }] = await Promise.all([publicAlbums(), siteTexts(), loadPortfolio()]);
     const albums = allAlbums ?? [];
 
     return (
         <div className="site min-h-screen bg-neutral-950 text-neutral-100 selection:bg-neutral-800">
             <Navbar />
 
-            <main className="max-w-7xl mx-auto px-6 py-16">
-                {/* Hero Sectie */}
-                <section className="hero frame mb-20 text-center max-w-3xl mx-auto">
-                    <h1 className="text-4xl md:text-6xl text-white mb-6 whitespace-pre-line break-words">
-                        {texts.home_title}
-                    </h1>
-                    {texts.home_intro && (
-                        <p className="text-neutral-200 text-xl leading-relaxed whitespace-pre-line break-words">
-                            {texts.home_intro}
-                        </p>
-                    )}
-                    {albums.length > 0 && (
-                        <a
-                            href="#albums"
-                            className="btn mt-8 px-6 py-3"
-                        >
-                            {texts.button_albums}
-                        </a>
-                    )}
-                </section>
+            <main>
+                <Opening
+                    photo={opening}
+                    title={texts.home_title}
+                    intro={texts.home_intro}
+                    button={albums.length > 0 ? texts.button_albums : undefined}
+                />
 
-                {/* Portfoliofoto's uit het dashboard, los van de albums */}
-                <section aria-label="Portfolio">
-                    <PortfolioPhotos
-                        empty={
-                            albums.length === 0 && (
-                                <p className="text-neutral-500 text-center py-10">
-                                    Nog geen openbare albums gevonden in de databank.
-                                </p>
-                            )
-                        }
-                    />
-                </section>
-
-                {albums.length > 0 && (
-                    <section id="albums" aria-labelledby="albums-title" className="mt-24 scroll-mt-24">
-                        <h2 id="albums-title" className="section-title text-3xl text-white mb-8 break-words">
-                            {texts.albums_title}
-                        </h2>
-                        <AlbumTiles albums={albums.slice(0, MAX_ALBUMS)} />
-                        {albums.length > MAX_ALBUMS && (
-                            <div className="mt-10 text-center">
-                                <Link
-                                    href="/albums"
-                                    className="btn px-6 py-3"
-                                >
-                                    {texts.all_albums} ({albums.length})
-                                </Link>
-                            </div>
-                        )}
+                <div className="max-w-7xl mx-auto px-6 py-16">
+                    {/* Portfoliofoto's uit het dashboard, los van de albums */}
+                    <section aria-label="Portfolio">
+                        <PortfolioPhotos
+                            empty={
+                                albums.length === 0 && (
+                                    <p className="text-neutral-500 text-center py-10">
+                                        Nog geen openbare albums gevonden in de databank.
+                                    </p>
+                                )
+                            }
+                        />
                     </section>
-                )}
 
-                <AlbumPicks title={texts.picks_title} albums={albums} />
+                    {albums.length > 0 && (
+                        <section id="albums" aria-labelledby="albums-title" className="mt-24 scroll-mt-24">
+                            <h2 id="albums-title" className="text-3xl text-white mb-8 break-words">
+                                {texts.albums_title}
+                            </h2>
+                            <AlbumTiles albums={albums.slice(0, MAX_ALBUMS)} />
+                            {albums.length > MAX_ALBUMS && (
+                                <div className="mt-10 text-center">
+                                    <Link
+                                        href="/albums"
+                                        className="btn px-6 py-3"
+                                    >
+                                        {texts.all_albums} ({albums.length})
+                                    </Link>
+                                </div>
+                            )}
+                        </section>
+                    )}
 
-                <Reviews title={texts.reviews_title} />
+                    <AlbumPicks title={texts.picks_title} albums={albums} />
+
+                    <Reviews title={texts.reviews_title} />
+                </div>
             </main>
 
             <Footer />

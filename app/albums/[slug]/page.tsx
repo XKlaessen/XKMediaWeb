@@ -81,7 +81,7 @@ export default async function AlbumDetailPage({ params, searchParams }: PageProp
 
             <main className="max-w-7xl mx-auto px-6 py-16">
                 {/* Album Titel */}
-                <div className="mb-12 text-center">
+                <div className="mb-12">
                     <h1 className="text-3xl md:text-5xl text-white mb-4">
                         {album.title}
                     </h1>
@@ -89,7 +89,7 @@ export default async function AlbumDetailPage({ params, searchParams }: PageProp
                         {album.is_public ? texts.album_public : texts.album_private}
                     </p>
                     {!album.is_public && album.welcome_text && (
-                        <p className="mt-6 max-w-2xl mx-auto text-neutral-300 leading-relaxed whitespace-pre-line break-words">
+                        <p className="mt-6 max-w-2xl text-neutral-300 leading-relaxed whitespace-pre-line break-words">
                             {album.welcome_text}
                         </p>
                     )}
@@ -100,7 +100,7 @@ export default async function AlbumDetailPage({ params, searchParams }: PageProp
                 {photos.length > 0 ? (
                     <>
                         {favoritesError && (
-                            <p role="status" className="mb-6 text-center text-sm text-neutral-400">
+                            <p role="status" className="mb-6 text-sm text-neutral-400">
                                 De favorieten konden niet worden geladen. Vernieuw de pagina.
                             </p>
                         )}

@@ -96,7 +96,7 @@ export default function AlbumDownload({ name, hrefs }: AlbumDownloadProps) {
     const busy = status.type === 'busy';
 
     return (
-        <div className="mt-6 flex flex-col items-center gap-3">
+        <div className="mt-6 flex flex-col items-start gap-3">
             <button
                 type="button"
                 onClick={busy ? handleCancel : handleDownload}

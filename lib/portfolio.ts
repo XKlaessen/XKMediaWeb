@@ -14,6 +14,16 @@ interface Placed {
     created_at: string;
 }
 
+// De foto waarmee de homepagina opent: de gekozen foto, en anders de eerste liggende (een grote eerst).
+// Verwacht de foto's in volgorde.
+export function openingPhoto<T extends { id: string; width: number | null; height: number | null; featured: boolean }>(
+    photos: T[],
+    chosenId: string,
+): T | undefined {
+    const wide = photos.filter(({ width, height }) => width && height && width > height);
+    return photos.find(({ id }) => id === chosenId) ?? wide.find(({ featured }) => featured) ?? wide[0];
+}
+
 // Foto's en teksten staan in aparte tabellen, maar delen één volgorde
 export const inPortfolioOrder = <T extends Placed>(items: T[]): T[] =>
     [...items].sort(

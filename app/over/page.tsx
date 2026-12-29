@@ -42,7 +42,7 @@ export default async function AboutPage() {
             <Navbar />
 
             <main className="max-w-3xl mx-auto px-6 py-16">
-                <h1 className="section-title text-3xl md:text-4xl text-white mb-8">{texts.about_title}</h1>
+                <h1 className="text-3xl md:text-4xl text-white mb-8">{texts.about_title}</h1>
                 <div className="space-y-4 text-lg text-neutral-200 leading-relaxed">
                     {texts.about_text.split(/\n\s*\n/).map((paragraph, index) => (
                         <p key={index} className="whitespace-pre-line break-words">{paragraph}</p>

@@ -35,7 +35,7 @@ export default function FinishFavorites({ slug, albumKey, intro }: { slug: strin
     };
 
     return (
-        <div className="mb-6 space-y-3 text-center text-sm text-neutral-400">
+        <div className="mb-6 space-y-3 text-sm text-neutral-400">
             {intro && <p className="whitespace-pre-line break-words">{intro}</p>}
             <button
                 type="button"

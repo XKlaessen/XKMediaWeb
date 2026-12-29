@@ -88,7 +88,7 @@ export default async function AlbumPicks({ title, albums }: { title: string; alb
 
     return (
         <section aria-label={title || 'Foto’s uit de albums'} className="mt-24">
-            {title && <h2 className="section-title text-3xl text-white mb-8 break-words">{title}</h2>}
+            {title && <h2 className="text-3xl text-white mb-8 break-words">{title}</h2>}
             <div role="list" className="flex flex-wrap justify-center gap-4 md:gap-6 lg:[--gap:1.5rem]">
                 {mosaic(photos).map((block) => {
                     const part = photos.slice(

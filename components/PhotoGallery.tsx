@@ -182,7 +182,7 @@ export default function PhotoGallery({ title, photos: allPhotos, favorites, narr
             style={{ '--wide': wide } as React.CSSProperties}
             className={`${textClass} ${wide ? 'lg:[flex:var(--wide)] lg:flex lg:flex-col lg:justify-center' : ''}`}
         >
-            {heading && <h2 className="section-title text-2xl text-white">{heading}</h2>}
+            {heading && <h2 className="text-2xl text-white">{heading}</h2>}
             <p className="text-lg text-neutral-200 leading-relaxed whitespace-pre-line">{body}</p>
         </div>
     );
@@ -284,7 +284,7 @@ export default function PhotoGallery({ title, photos: allPhotos, favorites, narr
     return (
         <>
             {favorites && (
-                <div className="mb-6 flex justify-center">
+                <div className="mb-6 flex">
                     <button
                         type="button"
                         aria-pressed={filter !== null}

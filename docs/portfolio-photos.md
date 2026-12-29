@@ -8,6 +8,17 @@ In the dashboard, open **Homepagina**. There you can add, delete and reorder pho
 an album; see [photo-order.md](photo-order.md). New photos come first until you save an order. Changes are public
 immediately. Without photos, the section on the homepage disappears.
 
+## The opening photo
+
+The homepage opens with one photo across the full width, with the title on it. Click **Als opening** under a photo to
+choose it. Until you choose one, or when you delete it, the site takes the first landscape photo, a star first.
+
+The opening photo doesn't appear again between the other photos. Use a landscape photo: a phone shows only the middle
+part, so the subject should be near the centre. The title covers the bottom left.
+
+The choice is saved as `home_photo` in `site_texts`. `openingPhoto()` in `lib/portfolio.ts` decides which photo it is, for
+both the site and the dashboard.
+
 ## Preview in the dashboard
 
 The page shows a small version of the portfolio as it looks on a computer. It follows the order and texts while you change
@@ -69,7 +80,10 @@ For a logo or other images that rarely change, use the `public/` folder instead.
 
 | File | Contains |
 | --- | --- |
-| `components/PortfolioPhotos.tsx` | Loads and shows the photos |
+| `lib/load-portfolio.ts` | Loads the photos and texts |
+| `components/PortfolioPhotos.tsx` | Shows the photos |
+| `components/Opening.tsx` | The opening photo with the title |
+| `components/admin/OpeningButton.tsx` | The button that chooses the opening photo |
 | `components/admin/PortfolioTexts.tsx` | Adding and changing texts |
 | `components/admin/PortfolioPreview.tsx` | The preview in the dashboard |
 | `lib/mosaic.ts` | Arranges photos and texts on large screens |
