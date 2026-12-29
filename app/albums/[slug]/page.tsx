@@ -75,17 +75,17 @@ export default async function AlbumDetailPage({ params, searchParams }: PageProp
     const texts = await siteTexts();
 
     return (
-        <div className="min-h-screen bg-neutral-950 text-neutral-100 selection:bg-neutral-800">
+        <div className="site min-h-screen bg-neutral-950 text-neutral-100 selection:bg-neutral-800">
             <Navbar />
             {!album.is_public && <RecordView albumKey={String(key)} />}
 
             <main className="max-w-7xl mx-auto px-6 py-16">
                 {/* Album Titel */}
                 <div className="mb-12 text-center">
-                    <h1 className="text-3xl md:text-5xl font-bold tracking-tight text-white mb-4">
+                    <h1 className="text-3xl md:text-5xl text-white mb-4">
                         {album.title}
                     </h1>
-                    <p className="text-neutral-400 break-words">
+                    <p className="text-neutral-300 break-words">
                         {album.is_public ? texts.album_public : texts.album_private}
                     </p>
                     {!album.is_public && album.welcome_text && (

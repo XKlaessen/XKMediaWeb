@@ -71,7 +71,7 @@ export default function ContactForm({ email, canSend, privacyLink }: ContactForm
     };
 
     return (
-        <form onSubmit={handleSubmit} className="bg-neutral-900 border border-neutral-800 p-8 rounded-2xl space-y-4">
+        <form onSubmit={handleSubmit} className="bg-neutral-900 border border-neutral-800 p-8 rounded-xl space-y-4">
             <div>
                 <label htmlFor="name" className="block text-sm text-neutral-400 mb-2">Jouw naam</label>
                 <input

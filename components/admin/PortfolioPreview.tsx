@@ -19,7 +19,7 @@ export default function PortfolioPreview({ items }: { items: PreviewItem[] }) {
             <div
                 key={item.id}
                 style={{ flex, aspectRatio: item.ratio }}
-                className="relative min-w-0 rounded-[0.75em] overflow-hidden bg-neutral-900"
+                className="relative min-w-0 rounded-(--corner) overflow-hidden bg-neutral-900"
             >
                 <Image src={item.thumb} unoptimized alt="" fill draggable={false} className="object-cover" />
             </div>
@@ -29,7 +29,14 @@ export default function PortfolioPreview({ items }: { items: PreviewItem[] }) {
                 style={{ flex }}
                 className="min-w-0 flex flex-col justify-center gap-[0.75em] p-[1em] leading-relaxed break-words"
             >
-                {item.title && <p className="text-[1.5em] leading-tight font-bold text-white">{item.title}</p>}
+                {item.title && (
+                    <div>
+                        <p className="title-font text-[1.5em] leading-tight tracking-[-0.02em] [text-transform:var(--title-case)]">
+                            {item.title}
+                        </p>
+                        <div className="mt-[0.9em] h-[0.19em] w-[4em] bg-(image:--gradient)" />
+                    </div>
+                )}
                 <p className="text-[1.125em] text-neutral-200 whitespace-pre-line">{item.body}</p>
             </div>
         );

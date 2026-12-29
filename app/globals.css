@@ -2,12 +2,12 @@
 
 /* ---------------------------------------------------------------------------
    DE STIJL VAN DE SITE. Hier pas je kleuren, lettertypes en hoeken aan.
+   Uitleg staat in docs/styling.md.
    --------------------------------------------------------------------------- */
 @theme {
   --color-neutral-950: #0b0b0e; /* achtergrond */
   --color-neutral-900: #15151a; /* vlakken, zoals het contactformulier */
   --color-neutral-800: #26262e; /* randen en lijnen */
-  --radius-xl: 0.25rem; /* hoeken van foto's en vlakken */
 }
 
 :root {
@@ -20,32 +20,22 @@
   --gradient: linear-gradient(90deg, var(--c1), var(--c2) 30%, var(--c3) 52%, var(--c4) 74%, var(--c5));
   /* Donkerder, zodat witte tekst op een knop leesbaar blijft */
   --gradient-button: linear-gradient(90deg, #d42a1c, #c3126b 45%, #6a2be0 75%, #1c51fd);
-  --font-title: var(--font-sora);
-  --title-weight: 700;
-  --title-case: none;
-  --title-width: 100%;
-  --button-radius: 0.25rem;
+
+  /* Het licht bovenaan: rood van links, blauw van rechts. Het laatste getal is de sterkte */
+  --light-left: rgb(240 40 40 / 0.34);
+  --light-middle: rgb(150 30 200 / 0.22);
+  --light-right: rgb(28 81 253 / 0.4);
+
+  --font-title: var(--font-archivo);
+  --title-weight: 800;
+  --title-case: uppercase; /* none: gewone letters */
+  --title-width: 118%; /* 62% is smal, 125% het breedst */
+  --corner: 0px; /* hoeken van foto's, vlakken en knoppen */
 }
 
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-/* TIJDELIJK: stijl 2 en 3 om te vergelijken. Stijl 1 staat hierboven. */
-html[data-look="2"] {
-  --font-title: var(--font-archivo);
-  --title-weight: 800;
-  --title-case: uppercase;
-  --title-width: 118%;
-  --radius-xl: 0;
-  --button-radius: 0;
-}
-html[data-look="3"] {
-  --font-title: var(--font-unbounded);
-  --title-weight: 600;
-  --radius-xl: 1rem;
-  --button-radius: 999px;
 }
 
 @layer base {
@@ -54,7 +44,12 @@ html[data-look="3"] {
     color: var(--color-neutral-100);
     font-family: var(--font-sans), Arial, Helvetica, sans-serif;
   }
-  h1, h2, h3 {
+  /* .site staat op elke pagina voor bezoekers, niet op het dashboard */
+  .site {
+    --radius-xl: var(--corner);
+    --radius-lg: var(--corner);
+  }
+  .site :is(h1, h2, h3) {
     font-family: var(--font-title), Arial, Helvetica, sans-serif;
     font-stretch: var(--title-width);
     font-weight: var(--title-weight);
@@ -65,20 +60,29 @@ html[data-look="3"] {
 }
 
 @layer components {
+  .site {
+    background-image:
+      radial-gradient(55rem 34rem at 4% 0, var(--light-left), transparent 70%),
+      radial-gradient(60rem 38rem at 96% 4rem, var(--light-right), transparent 70%),
+      radial-gradient(40rem 26rem at 52% 0, var(--light-middle), transparent 70%);
+    background-repeat: no-repeat;
+  }
+
   .btn {
     display: inline-block;
-    border-radius: var(--button-radius);
+    border-radius: var(--corner);
     background: #fff;
     color: var(--color-neutral-950);
     font-weight: 600;
     text-align: center;
-    transition: background-color 0.2s, color 0.2s, filter 0.2s;
   }
-  .btn:hover, .group:hover .btn { background: var(--gradient-button); color: #fff; }
-  html[data-look="3"] .btn { background: var(--gradient-button); color: #fff; }
-  html[data-look="3"] .btn:hover, html[data-look="3"] .group:hover .btn { filter: brightness(1.2); }
+  .btn:hover:not(:disabled),
+  .group:hover .btn {
+    background: var(--gradient-button);
+    color: #fff;
+  }
 
-  /* Lijn in de kleuren van het logo onder een tussentitel */
+  /* Lijn in de kleuren van het logo onder een titel */
   .section-title::after {
     content: "";
     display: block;
@@ -88,7 +92,15 @@ html[data-look="3"] {
     background: var(--gradient);
   }
 
-  /* De hoekjes uit het logo. .frame-hover: pas zichtbaar als je de foto aanwijst */
+  /* Titelletter voor iets dat geen kop is, zoals een prijs */
+  .title-font {
+    font-family: var(--font-title), Arial, Helvetica, sans-serif;
+    font-stretch: var(--title-width);
+    font-weight: var(--title-weight);
+    color: #fff;
+  }
+
+  /* De hoekjes uit het logo. Met .frame-hover zijn ze pas zichtbaar als je iets aanwijst */
   .frame::after {
     --size: 28px;
     --line: 2px;
@@ -97,7 +109,7 @@ html[data-look="3"] {
     inset: 12px;
     z-index: 1;
     pointer-events: none;
-    background: var(--gradient);
+    background: #fff;
     mask:
       linear-gradient(#000 0 0) 0 0 / var(--size) var(--line) no-repeat,
       linear-gradient(#000 0 0) 0 0 / var(--line) var(--size) no-repeat,
@@ -107,23 +119,33 @@ html[data-look="3"] {
       linear-gradient(#000 0 0) 0 100% / var(--line) var(--size) no-repeat,
       linear-gradient(#000 0 0) 100% 100% / var(--size) var(--line) no-repeat,
       linear-gradient(#000 0 0) 100% 100% / var(--line) var(--size) no-repeat;
-    opacity: 0;
     transition: opacity 0.25s, inset 0.25s;
   }
-  html[data-look="2"] .frame::after { opacity: 1; background: #fff; }
-  html[data-look="2"] .frame-hover::after { opacity: 0; inset: 22px; }
-  html[data-look="2"] .frame:hover::after, html[data-look="2"] .frame:focus-visible::after { opacity: 1; inset: 12px; background: #fff; }
+  .frame-hover::after {
+    opacity: 0;
+    inset: 22px;
+  }
+  .frame-hover:hover::after,
+  .frame-hover:focus-visible::after {
+    opacity: 1;
+    inset: 12px;
+  }
 
-  .hero { position: relative; }
-  html[data-look="2"] .hero { padding: 3.5rem 2rem; }
-  html[data-look="2"] .hero.frame::after { --size: 64px; --line: 4px; inset: 0; background: var(--gradient); }
+  /* De grote hoekjes rond de titel van de homepagina */
+  .hero {
+    position: relative;
+    padding: 3.5rem 2rem;
+  }
+  .hero.frame::after {
+    --size: 64px;
+    --line: 4px;
+    inset: 0;
+    background: var(--gradient);
+  }
+}
 
-  /* Licht zoals op de foto: rood van links, blauw van rechts */
-  html[data-look="3"] .glow {
-    background:
-      radial-gradient(55rem 34rem at 4% 0, rgb(240 40 40 / 0.34), transparent 70%),
-      radial-gradient(60rem 38rem at 96% 4rem, rgb(28 81 253 / 0.4), transparent 70%),
-      radial-gradient(40rem 26rem at 52% 0, rgb(150 30 200 / 0.22), transparent 70%),
-      var(--color-neutral-950);
+@media (prefers-reduced-motion: reduce) {
+  .frame::after {
+    transition: none;
   }
 }

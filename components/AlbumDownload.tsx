@@ -100,7 +100,7 @@ export default function AlbumDownload({ name, hrefs }: AlbumDownloadProps) {
             <button
                 type="button"
                 onClick={busy ? handleCancel : handleDownload}
-                className="rounded-full bg-white px-6 py-3 text-sm font-medium text-neutral-950 hover:bg-neutral-200 transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                className="btn px-6 py-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
             >
                 {busy ? 'Annuleren' : `Download hele album (${hrefs.length})`}
             </button>

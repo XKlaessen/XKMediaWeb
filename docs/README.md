@@ -20,5 +20,6 @@
 | Services and reviews | [services-and-reviews.md](services-and-reviews.md) |
 | Google basics | [google.md](google.md) |
 | Privacy page | [privacy-page.md](privacy-page.md) |
+| Styling and logo | [styling.md](styling.md) |
 
 The database changes are in `supabase/migrations/`.

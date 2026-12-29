@@ -30,7 +30,7 @@ export default async function Home() {
     const albums = allAlbums ?? [];
 
     return (
-        <div className="glow min-h-screen bg-neutral-950 text-neutral-100 selection:bg-neutral-800">
+        <div className="site min-h-screen bg-neutral-950 text-neutral-100 selection:bg-neutral-800">
             <Navbar />
 
             <main className="max-w-7xl mx-auto px-6 py-16">

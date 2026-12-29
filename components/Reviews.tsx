@@ -17,7 +17,7 @@ export default async function Reviews({ title }: { title: string }) {
 
     return (
         <section aria-labelledby="reviews" className="mt-20">
-            <h2 id="reviews" className="text-2xl font-bold text-white mb-6">{title}</h2>
+            <h2 id="reviews" className="section-title text-3xl text-white mb-8">{title}</h2>
             <ul className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {reviews.map((review) => (
                     <li key={review.id} className="min-w-0 p-6 bg-neutral-900 border border-neutral-800 rounded-xl break-words">

@@ -26,13 +26,13 @@ export default async function ContactPage() {
     const instagram = instagramProfile(texts.instagram);
 
     return (
-        <div className="min-h-screen bg-neutral-950 text-neutral-100">
+        <div className="site min-h-screen bg-neutral-950 text-neutral-100">
             <Navbar />
 
             <main className="max-w-3xl mx-auto px-6 py-16">
-                <h1 className="text-3xl font-bold text-white mb-4">{texts.contact_title}</h1>
+                <h1 className="section-title text-3xl md:text-4xl text-white mb-6">{texts.contact_title}</h1>
                 {texts.contact_intro && (
-                    <p className="text-neutral-400 mb-8 whitespace-pre-line break-words">{texts.contact_intro}</p>
+                    <p className="text-lg text-neutral-200 mb-8 whitespace-pre-line break-words">{texts.contact_intro}</p>
                 )}
 
                 <ContactForm email={CONTACT_EMAIL} canSend={canSendEmail()} privacyLink={showPrivacyLink(texts)} />

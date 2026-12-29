@@ -19,7 +19,7 @@ const linkClass = 'text-white underline underline-offset-4';
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
     return (
         <section className="space-y-4">
-            <h2 className="text-xl font-semibold text-white">{title}</h2>
+            <h2 className="text-xl text-white">{title}</h2>
             {children}
         </section>
     );
@@ -35,12 +35,12 @@ export default async function PrivacyPage() {
     const email = <a href={`mailto:${CONTACT_EMAIL}`} className={linkClass}>{CONTACT_EMAIL}</a>;
 
     return (
-        <div className="min-h-screen bg-neutral-950 text-neutral-100">
+        <div className="site min-h-screen bg-neutral-950 text-neutral-100">
             <Navbar />
 
             <main className="max-w-3xl mx-auto px-6 py-16">
-                <h1 className="text-3xl font-bold text-white mb-6">Privacy</h1>
-                <div className="space-y-10 text-neutral-400 leading-relaxed break-words [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-2">
+                <h1 className="section-title text-3xl md:text-4xl text-white mb-8">Privacy</h1>
+                <div className="space-y-10 text-neutral-300 leading-relaxed break-words [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-2">
                     <p>
                         Hier lees je welke persoonsgegevens deze website verwerkt, waarom, en wat je daarover te
                         zeggen hebt. Laatst bijgewerkt: {facts.privacy_datum}.

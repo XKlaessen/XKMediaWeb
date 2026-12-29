@@ -16,6 +16,13 @@ export async function generateMetadata(): Promise<Metadata> {
     };
 }
 
+// Drie diensten per rij. Wat overblijft, vult samen de laatste rij.
+function cardWidth(index: number, total: number) {
+    const rest = total % 3;
+    if (index < total - rest) return 'md:col-span-2';
+    return rest === 1 ? 'md:col-span-6' : 'md:col-span-3';
+}
+
 export default async function ServicesPage() {
     // Haal de diensten op bij elk bezoek, zodat wijzigingen meteen zichtbaar zijn
     await connection();
@@ -33,22 +40,22 @@ export default async function ServicesPage() {
     const texts = await siteTexts();
 
     return (
-        <div className="min-h-screen bg-neutral-950 text-neutral-100">
+        <div className="site min-h-screen bg-neutral-950 text-neutral-100">
             <Navbar />
 
-            <main className="max-w-3xl mx-auto px-6 py-16">
-                <h1 className="text-3xl font-bold text-white mb-6">{texts.services_title}</h1>
+            <main className="max-w-7xl mx-auto px-6 py-16">
+                <h1 className="section-title text-3xl md:text-4xl text-white mb-8">{texts.services_title}</h1>
                 {texts.services_intro && (
-                    <p className="mb-10 text-neutral-400 leading-relaxed whitespace-pre-line break-words">{texts.services_intro}</p>
+                    <p className="max-w-3xl mb-12 text-lg text-neutral-200 leading-relaxed whitespace-pre-line break-words">{texts.services_intro}</p>
                 )}
 
                 {services ? (
-                    <div className="space-y-10">
-                        {services.map((service) => (
-                            <section key={service.id} className="space-y-2 break-words">
-                                <h2 className="text-xl font-semibold text-white">{service.title}</h2>
-                                {service.price && <p className="text-neutral-300">{service.price}</p>}
-                                <p className="text-neutral-400 leading-relaxed whitespace-pre-line">{service.body}</p>
+                    <div className="grid gap-6 md:grid-cols-6">
+                        {services.map((service, index) => (
+                            <section key={service.id} className={`${cardWidth(index, services.length)} frame frame-hover relative min-w-0 rounded-xl bg-neutral-900 border border-neutral-800 p-8 break-words`}>
+                                <h2 className="text-xl text-white">{service.title}</h2>
+                                {service.price && <p className="title-font mt-3 text-3xl">{service.price}</p>}
+                                <p className="mt-5 text-neutral-200 leading-relaxed whitespace-pre-line">{service.body}</p>
                             </section>
                         ))}
                     </div>
