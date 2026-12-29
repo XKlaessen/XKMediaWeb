@@ -13,6 +13,8 @@ the footer, the small texts on album pages, the descriptions for Google, and the
 - Fields that may be empty hide that text. Other fields must be filled in.
 - Changing "Over mij" in the menu does not change the title of the page: those are two fields. Addresses such as `/over`
   stay the same.
+- **Instagram**, under **Menu, knoppen en voettekst**, takes a username or a link to a profile. It then shows in the
+  footer and on the contact page. Empty, or anything that is not an Instagram profile, shows nothing.
 - A new description or tab title can take days to appear in Google.
 
 Not editable here: the name in the header, form labels and messages, the text of the privacy page around the facts, and
@@ -29,6 +31,7 @@ appear below the text, whole and in rows. Without photos the page shows only the
 | --- | --- |
 | `lib/site-texts.ts` | Every editable text with its label, limit and default. Add new ones here |
 | `lib/load-site-texts.ts` | Loads the texts once per visit; uses the defaults if that fails |
+| `lib/instagram.ts` | Turns the Instagram field into a safe link |
 | `components/admin/SiteTextForm.tsx` | A block with fields in the dashboard |
 | `components/admin/SitePhotoList.tsx` | Photo list, shared by the portfolio and About |
 | `app/over/page.tsx` | Markup of the About page |

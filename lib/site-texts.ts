@@ -125,6 +125,7 @@ export const TEXT_GROUPS = [
             { key: 'menu_contact', label: 'Menu: contact', value: 'Contact', maxLength: 20 },
             { key: 'button_contact', label: 'Knop naar het contactformulier', value: 'Neem contact op', maxLength: 40 },
             { key: 'button_portfolio', label: 'Knop naar het portfolio', value: 'Bekijk het portfolio', maxLength: 40 },
+            { key: 'instagram', label: 'Instagram: je gebruikersnaam of de link naar je profiel', value: '', maxLength: 200, optional: true },
             {
                 key: 'footer_text',
                 label: 'Voettekst, na het jaartal',

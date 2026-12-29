@@ -6,6 +6,7 @@ import ContactForm from '@/components/ContactForm';
 import Footer from '@/components/Footer';
 import Navbar from '@/components/Navbar';
 import { CONTACT_EMAIL, canSendEmail } from '@/lib/email';
+import { instagramProfile } from '@/lib/instagram';
 import { siteTexts } from '@/lib/load-site-texts';
 import { showPrivacyLink } from '@/lib/privacy';
 
@@ -22,6 +23,7 @@ export default async function ContactPage() {
     // Per bezoek bekijken of e-mail is ingesteld, niet eenmalig tijdens het bouwen
     await connection();
     const texts = await siteTexts();
+    const instagram = instagramProfile(texts.instagram);
 
     return (
         <div className="min-h-screen bg-neutral-950 text-neutral-100">
@@ -41,6 +43,20 @@ export default async function ContactPage() {
                         {CONTACT_EMAIL}
                     </a>
                 </p>
+
+                {instagram && (
+                    <p className="mt-2 text-sm text-neutral-400">
+                        Of volg me op Instagram:{' '}
+                        <a
+                            href={instagram.url}
+                            target="_blank"
+                            rel="noopener"
+                            className="text-white underline underline-offset-4"
+                        >
+                            @{instagram.name}
+                        </a>
+                    </p>
+                )}
 
                 {/* Hoe de link werkt: Terug naar home */}
                 <div className="mt-8">
