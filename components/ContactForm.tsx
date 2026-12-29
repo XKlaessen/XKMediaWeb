@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { CONTACT_DETAILS, withDetails, type ContactDetails } from '@/lib/contact-details';
 
 const inputClass =
-    'w-full bg-neutral-950 border border-neutral-800 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-neutral-600';
+    'w-full bg-neutral-950 border border-neutral-500 rounded-lg px-4 py-2.5 text-white scheme-dark focus:outline-none focus:border-white focus:ring-1 focus:ring-white';
 
 type Status = 'idle' | 'opened' | 'sending' | 'sent' | 'invalid' | 'busy' | 'failed';
 
@@ -22,14 +23,17 @@ interface ContactFormProps {
     email: string;
     canSend: boolean;
     privacyLink: boolean; // Pas als de privacypagina af is
+    services: string[]; // Om uit te kiezen; zonder diensten valt dat veld weg
+    chosenService?: string; // Via de knop bij een dienst
 }
 
 // Met canSend verstuurt de website het bericht zelf. Zonder die instelling opent het
 // formulier het e-mailprogramma van de bezoeker, die het bericht dan zelf verstuurt.
-export default function ContactForm({ email, canSend, privacyLink }: ContactFormProps) {
+export default function ContactForm({ email, canSend, privacyLink, services, chosenService = '' }: ContactFormProps) {
     const [name, setName] = useState('');
     const [sender, setSender] = useState('');
     const [message, setMessage] = useState('');
+    const [details, setDetails] = useState<ContactDetails>({ service: chosenService, date: '', place: '' });
     const [website, setWebsite] = useState('');
     const [status, setStatus] = useState<Status>('idle');
     const openedAt = useRef(0);
@@ -41,7 +45,7 @@ export default function ContactForm({ email, canSend, privacyLink }: ContactForm
 
     const openMailProgram = () => {
         const subject = encodeURIComponent(`Bericht via de website van ${name.trim()}`);
-        const body = encodeURIComponent(`${message.trim()}\n\n${name.trim()}`.replace(/\r?\n/g, '\r\n'));
+        const body = encodeURIComponent(`${withDetails(message.trim(), details)}\n\n${name.trim()}`.replace(/\r?\n/g, '\r\n'));
         window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
         setStatus('opened');
     };
@@ -53,7 +57,7 @@ export default function ContactForm({ email, canSend, privacyLink }: ContactForm
             const response = await fetch('/contact/send', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ name, email: sender, message, website, elapsed }),
+                body: JSON.stringify({ name, email: sender, message, ...details, website, elapsed }),
             });
             if (response.ok) setMessage('');
             if (response.ok) setStatus('sent');
@@ -71,9 +75,9 @@ export default function ContactForm({ email, canSend, privacyLink }: ContactForm
     };
 
     return (
-        <form onSubmit={handleSubmit} className="bg-neutral-900 border border-neutral-800 p-8 rounded-xl space-y-4">
+        <form onSubmit={handleSubmit} className="bg-neutral-900 border border-neutral-800 p-6 sm:p-8 rounded-xl space-y-4">
             <div>
-                <label htmlFor="name" className="block text-sm text-neutral-400 mb-2">Jouw naam</label>
+                <label htmlFor="name" className="block text-sm text-neutral-300 mb-2">Jouw naam</label>
                 <input
                     id="name"
                     type="text"
@@ -88,7 +92,7 @@ export default function ContactForm({ email, canSend, privacyLink }: ContactForm
             </div>
             {canSend && (
                 <div>
-                    <label htmlFor="email" className="block text-sm text-neutral-400 mb-2">Jouw e-mailadres</label>
+                    <label htmlFor="email" className="block text-sm text-neutral-300 mb-2">Jouw e-mailadres</label>
                     <input
                         id="email"
                         type="email"
@@ -101,8 +105,48 @@ export default function ContactForm({ email, canSend, privacyLink }: ContactForm
                     />
                 </div>
             )}
+            {services.length > 0 && (
+                <div>
+                    <label htmlFor="service" className="block text-sm text-neutral-300 mb-2">Pakket (niet verplicht)</label>
+                    <select
+                        id="service"
+                        value={details.service}
+                        onChange={(e) => setDetails({ ...details, service: e.target.value })}
+                        className={inputClass}
+                    >
+                        <option value="">Weet ik nog niet</option>
+                        {services.map((title) => (
+                            <option key={title}>{title}</option>
+                        ))}
+                    </select>
+                </div>
+            )}
+            <div className="grid gap-4 sm:grid-cols-2">
+                <div className="min-w-0">
+                    <label htmlFor="date" className="block text-sm text-neutral-300 mb-2">Datum (niet verplicht)</label>
+                    <input
+                        id="date"
+                        type="date"
+                        value={details.date}
+                        max="9999-12-31"
+                        onChange={(e) => setDetails({ ...details, date: e.target.value })}
+                        className={`${inputClass} min-h-11`}
+                    />
+                </div>
+                <div className="min-w-0">
+                    <label htmlFor="place" className="block text-sm text-neutral-300 mb-2">Plaats (niet verplicht)</label>
+                    <input
+                        id="place"
+                        type="text"
+                        maxLength={CONTACT_DETAILS.place.maxLength}
+                        value={details.place}
+                        onChange={(e) => setDetails({ ...details, place: e.target.value })}
+                        className={inputClass}
+                    />
+                </div>
+            </div>
             <div>
-                <label htmlFor="message" className="block text-sm text-neutral-400 mb-2">Jouw bericht</label>
+                <label htmlFor="message" className="block text-sm text-neutral-300 mb-2">Jouw bericht</label>
                 <textarea
                     id="message"
                     rows={6}

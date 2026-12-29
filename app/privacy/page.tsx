@@ -56,7 +56,7 @@ export default async function PrivacyPage() {
 
                     <Section title="Als je contact opneemt">
                         <p>
-                            Via het contactformulier ontvang ik je naam, je e-mailadres en je bericht. Die gebruik ik
+                            Via het contactformulier ontvang ik je naam, je e-mailadres, je bericht en wat je over je event invult. Die gebruik ik
                             om je te antwoorden. Het bericht komt per e-mail bij mij aan,{' '}
                             {usesResend
                                 ? 'via de e-maildienst Resend of via je eigen e-mailprogramma als het formulier dat opent'

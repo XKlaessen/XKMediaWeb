@@ -16,7 +16,7 @@ and both times start empty again.
 
 ## For the client
 
-With favourites on, a line above the photos explains the hearts, followed by the button "Ik ben klaar met kiezen".
+With favourites on, a line above the photos explains the hearts, and the button "Ik ben klaar met kiezen" stands below them.
 The client sees how many favourites were passed on and can still change them. Without favourites, they are asked to
 choose first.
 

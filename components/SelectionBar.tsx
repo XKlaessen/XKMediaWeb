@@ -13,7 +13,7 @@ interface SelectionBarProps {
 }
 
 const quietClass =
-    'border border-neutral-700 px-4 py-2 hover:bg-neutral-800 transition-colors aria-disabled:opacity-50';
+    'min-h-11 border border-neutral-700 px-4 hover:bg-neutral-800 transition-colors aria-disabled:opacity-50';
 
 // Balk onderaan tijdens het selecteren, altijd in beeld
 export default function SelectionBar({ name, selected, total, onAll, onNone, onClose }: SelectionBarProps) {
@@ -61,7 +61,7 @@ export default function SelectionBar({ name, selected, total, onAll, onNone, onC
                     type="button"
                     aria-disabled={!busy && count === 0} // Geen disabled: zo blijft de toetsenbordfocus staan
                     onClick={handleDownload}
-                    className="btn px-5 py-2 aria-disabled:opacity-50"
+                    className="btn min-h-11 px-5 aria-disabled:opacity-50"
                 >
                     {busy ? 'Annuleren' : `Download (${count})`}
                 </button>

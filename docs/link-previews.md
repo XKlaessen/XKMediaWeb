@@ -55,6 +55,13 @@ Do not paste private album links into these tools: the link contains the key.
 A redirect to storage would save bandwidth, but apps do not document whether they follow one, and storage links expire.
 The files are small and cached for 10 minutes. They do count toward Netlify's bandwidth.
 
+## Protection against overuse
+
+Each photo that Netlify sends costs credits. An address with something after `?` is redirected to the plain address, so
+it cannot be used to fetch the photo again and again. `netlify/edge-functions/preview-limit.ts` also stops an IP address
+after 30 requests in 3 minutes. This slows abuse down but does not rule it out. Netlify's free plan allows two such
+limits per project, and the contact form uses the other one.
+
 ## Files
 
 - `app/layout.tsx`: site address, title, description and default preview.

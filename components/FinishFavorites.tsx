@@ -6,7 +6,7 @@ import { favoritesSaved } from '@/lib/favorite-saves';
 const FAILED = 'Doorgeven is niet gelukt. Vernieuw de pagina en probeer het opnieuw.';
 
 // Laat de klant doorgeven dat de keuze van favorieten klaar is
-export default function FinishFavorites({ slug, albumKey, intro }: { slug: string; albumKey: string; intro: string }) {
+export default function FinishFavorites({ slug, albumKey }: { slug: string; albumKey: string }) {
     const [sending, setSending] = useState(false);
     const [message, setMessage] = useState('');
 
@@ -35,13 +35,12 @@ export default function FinishFavorites({ slug, albumKey, intro }: { slug: strin
     };
 
     return (
-        <div className="mb-6 space-y-3 text-sm text-neutral-400">
-            {intro && <p className="whitespace-pre-line break-words">{intro}</p>}
+        <div className="mt-12 space-y-3 text-neutral-300">
             <button
                 type="button"
                 disabled={sending}
                 onClick={handleFinish}
-                className="rounded-full bg-neutral-900/80 border border-neutral-700 text-white hover:bg-neutral-800 transition-colors px-4 py-2 disabled:opacity-50"
+                className="btn px-6 py-3 text-sm disabled:opacity-50"
             >
                 Ik ben klaar met kiezen
             </button>

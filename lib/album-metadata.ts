@@ -54,6 +54,14 @@ export async function albumMetadata(slug: string, key: string | string[] | undef
     };
 }
 
+// Elk adres met andere tekens achter ? zou apart worden opgehaald en bewaard. Dat kost tegoed bij Netlify, dus
+// zo'n adres verwijst enkel door. Geeft null als er niets achter het adres staat.
+export function withoutQuery(request: Request): Response | null {
+    const url = new URL(request.url);
+    if (!url.search) return null;
+    return new Response(null, { status: 308, headers: { Location: url.pathname, 'Cache-Control': 'public, max-age=86400' } });
+}
+
 const noImage = () => new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
 
 // De eerste foto van het portfolio, in dezelfde volgorde als op de homepagina

@@ -4,9 +4,9 @@ import type { PublicAlbum } from '@/lib/public-albums';
 
 // Drie albums per rij. Komt dat niet uit, dan staan de laatste er met twee, zodat elke rij vol is.
 function albumWidth(index: number, total: number) {
-    if (total === 1) return 'md:col-span-6';
+    if (total === 1) return 'lg:col-span-6';
     const inPairs = total % 3 === 0 ? 0 : total % 3 === 2 ? 2 : 4;
-    return index >= total - inPairs ? 'md:col-span-3' : 'md:col-span-2';
+    return index >= total - inPairs ? 'lg:col-span-3' : 'lg:col-span-2';
 }
 
 // titleTag: h3 onder een tussentitel, h2 direct onder de paginatitel
@@ -18,14 +18,14 @@ export default function AlbumTiles({
     titleTag?: 'h2' | 'h3';
 }) {
     return (
-        <div className="grid grid-cols-1 md:grid-cols-6 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-6 gap-6">
             {albums.map((album, index) => {
                 const { cover, count } = album;
                 return (
                     <Link
                         key={album.id}
                         href={`/albums/${album.slug}`}
-                        className={`${albumWidth(index, albums.length)} frame group relative aspect-[3/2] rounded-xl overflow-hidden bg-neutral-800 border-2 border-neutral-700 hover:border-white transition-colors shadow-lg block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white`}
+                        className={`${albumWidth(index, albums.length)} frame group relative aspect-[4/5] sm:aspect-[3/2] rounded-xl overflow-hidden bg-neutral-800 border-2 border-neutral-700 hover:border-white transition-colors shadow-lg block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white`}
                     >
                         {cover && (
                             <Image
@@ -33,13 +33,13 @@ export default function AlbumTiles({
                                 unoptimized={cover.resized}
                                 alt=""
                                 fill
-                                sizes="(min-width: 1280px) 620px, (min-width: 768px) 50vw, 100vw"
+                                sizes="(min-width: 1280px) 620px, (min-width: 1024px) 50vw, 100vw"
                                 className="object-cover group-hover:scale-105 transition-transform duration-300"
                             />
                         )}
                         {/* Dit verloop houdt de tekst leesbaar op een lichte foto: maak het niet lichter */}
-                        <div className="absolute inset-x-0 bottom-0 p-7 pt-24 bg-linear-to-t from-black via-black/75 to-transparent">
-                            <Title className="text-2xl text-white break-words">{album.title}</Title>
+                        <div className="absolute inset-x-0 bottom-0 p-7 pt-16 lg:pt-24 bg-linear-to-t from-black via-black/75 to-transparent">
+                            <Title className="text-xl lg:text-2xl text-white break-words">{album.title}</Title>
                             <p className="mt-3 flex flex-wrap items-center gap-3 text-white">
                                 <span className="btn px-4 py-2">
                                     Bekijk album &rarr;

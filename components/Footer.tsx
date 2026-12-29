@@ -8,7 +8,7 @@ export default async function Footer() {
     const instagram = instagramProfile(texts.instagram);
 
     return (
-        <footer className="border-t border-neutral-900 mt-28 py-12 text-center text-sm text-neutral-500">
+        <footer className="border-t border-neutral-900 mt-28 py-12 text-center text-sm text-neutral-400">
             <p>&copy; {new Date().getFullYear()} {texts.footer_text}</p>
             {instagram && (
                 <p className="mt-2">

@@ -56,3 +56,8 @@ None beyond the migration above. `proxy.ts` sends visitors who are not logged in
 - Title, price, name and type of shoot: 100 characters each. Service description: 2000. Review: 1000.
 - No photos, links or star ratings.
 - If two people edit the same item, the last one to save wins.
+
+## Text around the services
+
+In **Tekst onder de titel**, the first paragraph appears above the services. Everything after the first empty line appears
+below them, which suits details such as travel costs. The text on the button of each service can be changed there too.

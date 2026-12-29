@@ -38,6 +38,8 @@ export default async function ServicesPage() {
     else if (services.length === 0) notFound();
 
     const texts = await siteTexts();
+    // De eerste alinea staat boven de diensten, de rest (zoals verplaatsing) eronder
+    const [intro, ...details] = texts.services_intro.split(/\n\s*\n/);
 
     return (
         <div className="site min-h-screen bg-neutral-950 text-neutral-100">
@@ -45,22 +47,40 @@ export default async function ServicesPage() {
 
             <main className="max-w-7xl mx-auto px-6 py-16">
                 <h1 className="text-3xl md:text-4xl text-white mb-8">{texts.services_title}</h1>
-                {texts.services_intro && (
-                    <p className="max-w-3xl mb-12 text-lg text-neutral-200 leading-relaxed whitespace-pre-line break-words">{texts.services_intro}</p>
+                {intro && (
+                    <p className="max-w-3xl mb-12 text-lg text-neutral-200 leading-relaxed whitespace-pre-line break-words">{intro}</p>
                 )}
 
                 {services ? (
                     <div className="grid gap-6 md:grid-cols-6">
                         {services.map((service, index) => (
-                            <section key={service.id} className={`${cardWidth(index, services.length)} frame frame-hover relative min-w-0 rounded-xl bg-neutral-900 border border-neutral-800 p-8 break-words`}>
+                            <section key={service.id} className={`${cardWidth(index, services.length)} frame frame-hover group relative flex flex-col min-w-0 rounded-xl bg-neutral-900 border border-neutral-800 p-8 break-words`}>
                                 <h2 className="text-xl text-white">{service.title}</h2>
                                 {service.price && <p className="title-font mt-3 text-3xl">{service.price}</p>}
                                 <p className="mt-5 text-neutral-200 leading-relaxed whitespace-pre-line">{service.body}</p>
+                                <div className="mt-auto pt-8">
+                                    {/* De link vult het hele vak, zodat je overal kunt klikken */}
+                                    <Link
+                                        href={`/contact?${new URLSearchParams({ pakket: service.title })}`}
+                                        aria-label={`${texts.button_service}: ${service.title}`}
+                                        className="btn px-5 py-3 after:absolute after:inset-0"
+                                    >
+                                        {texts.button_service}
+                                    </Link>
+                                </div>
                             </section>
                         ))}
                     </div>
                 ) : (
                     <p className="text-neutral-400">De diensten konden niet worden geladen. Probeer het later opnieuw.</p>
+                )}
+
+                {details.length > 0 && (
+                    <div className="max-w-3xl mt-12 space-y-4 text-lg text-neutral-200 leading-relaxed">
+                        {details.map((paragraph, index) => (
+                            <p key={index} className="whitespace-pre-line break-words">{paragraph}</p>
+                        ))}
+                    </div>
                 )}
 
                 <div className="mt-10">

@@ -24,15 +24,24 @@ function shuffle<T>(items: T[]): T[] {
 
 async function pickPhotos(albums: Album[]) {
     try {
-        const { data, error } = await supabase
+        const query = supabase
             .from('photos')
-            .select('id, album_id, image_url, storage_key, width, height, description')
+            .select('id, album_id, image_url, storage_key, width, height, description, file_number')
             .in('album_id', albums.map((album) => album.id))
             .order('created_at', { ascending: false })
             .limit(1000);
+        const [{ data, error }, { data: portfolio }] = await Promise.all([
+            query,
+            supabase.from('portfolio_photos').select('file_number, width, height'),
+        ]);
         if (error) throw error;
 
-        const picked = shuffle(data).slice(0, COUNT);
+        // Een foto die ook bij het portfolio staat, is hierboven al te zien. Beide zijn apart geüpload, dus
+        // vergelijken we het nummer uit de bestandsnaam en de afmetingen.
+        const sameFile = (row: { file_number: number | null; width: number | null; height: number | null }) =>
+            `${row.file_number}-${row.width}x${row.height}`;
+        const shown = new Set(portfolio?.filter((row) => row.file_number !== null).map(sameFile));
+        const picked = shuffle(data.filter((row) => !shown.has(sameFile(row)))).slice(0, COUNT);
         const albumOf = new Map(picked.map((row) => [row.id, albums.find((album) => album.id === row.album_id)!]));
         const photos = (await photoLinks(supabase, picked)).map((link) => ({
             ...link,

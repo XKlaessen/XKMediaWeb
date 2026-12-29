@@ -9,6 +9,7 @@ import { CONTACT_EMAIL, canSendEmail } from '@/lib/email';
 import { instagramProfile } from '@/lib/instagram';
 import { siteTexts } from '@/lib/load-site-texts';
 import { showPrivacyLink } from '@/lib/privacy';
+import { supabase } from '@/lib/supabase';
 
 export async function generateMetadata(): Promise<Metadata> {
     const texts = await siteTexts();
@@ -19,10 +20,21 @@ export async function generateMetadata(): Promise<Metadata> {
     };
 }
 
-export default async function ContactPage() {
+// De diensten om uit te kiezen. Lukt dat niet, dan werkt het formulier zonder die keuze.
+async function serviceTitles(): Promise<string[]> {
+    const { data, error } = await supabase
+        .from('services')
+        .select('title')
+        .order('position', { ascending: true, nullsFirst: true })
+        .order('created_at', { ascending: false });
+    if (error) console.error('Fout bij ophalen diensten voor contact:', error.message);
+    return data?.map(({ title }) => title) ?? [];
+}
+
+export default async function ContactPage({ searchParams }: PageProps<'/contact'>) {
     // Per bezoek bekijken of e-mail is ingesteld, niet eenmalig tijdens het bouwen
     await connection();
-    const texts = await siteTexts();
+    const [texts, services, { pakket }] = await Promise.all([siteTexts(), serviceTitles(), searchParams]);
     const instagram = instagramProfile(texts.instagram);
 
     return (
@@ -35,7 +47,14 @@ export default async function ContactPage() {
                     <p className="text-lg text-neutral-200 mb-8 whitespace-pre-line break-words">{texts.contact_intro}</p>
                 )}
 
-                <ContactForm email={CONTACT_EMAIL} canSend={canSendEmail()} privacyLink={showPrivacyLink(texts)} />
+                <ContactForm
+                    email={CONTACT_EMAIL}
+                    canSend={canSendEmail()}
+                    privacyLink={showPrivacyLink(texts)}
+                    services={services}
+                    // Alleen een dienst die bestaat, zodat een link geen eigen tekst in het formulier kan zetten
+                    chosenService={services.find((title) => title === pakket)}
+                />
 
                 <p className="mt-6 text-sm text-neutral-400">
                     Liever rechtstreeks mailen?{' '}

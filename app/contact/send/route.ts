@@ -1,6 +1,7 @@
 // Ontvangt het contactformulier en stuurt het bericht door als e-mail
 import type { NextRequest } from 'next/server';
 import { canSendEmail, sendContactMessage, singleLine } from '@/lib/email';
+import { readDetails, withDetails } from '@/lib/contact-details';
 import { sameOrigin } from '@/lib/same-origin';
 import { supabase } from '@/lib/supabase';
 
@@ -63,10 +64,12 @@ export async function POST(request: NextRequest) {
     const name = singleLine(body.name);
     const email = body.email.trim();
     const text = body.message.trim();
+    const details = readDetails(body);
     if (
         !name || name.length > MAX_NAME ||
         email.length > MAX_EMAIL || !EMAIL.test(email) || singleLine(email) !== email ||
-        !text || text.length > MAX_MESSAGE
+        !text || text.length > MAX_MESSAGE ||
+        !details
     ) {
         return refuse('ongeldige gegevens', 422);
     }
@@ -79,6 +82,6 @@ export async function POST(request: NextRequest) {
     if (error) console.error('Contactformulier: tellen mislukt', error.code);
     if (allowed === false) return refuse('te veel berichten', 429);
 
-    if (!(await sendContactMessage({ name, email, text }))) return refuse('versturen mislukt', 502);
+    if (!(await sendContactMessage({ name, email, text: withDetails(text, details) }))) return refuse('versturen mislukt', 502);
     return reply({ sent: true });
 }

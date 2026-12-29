@@ -50,8 +50,10 @@ const textClass = 'basis-full sm:basis-[max(17rem,calc(1.3*var(--row)))] grow-[1
 
 const SWIPE_DISTANCE = 50;
 
-const controlClass =
-    'rounded-full bg-neutral-900/80 border border-neutral-700 text-white hover:bg-neutral-800 transition-colors';
+// Rond voor een teken zoals een hartje of pijl, recht voor een knop met tekst
+const buttonClass = 'bg-neutral-900/80 border border-neutral-700 text-white hover:bg-neutral-800 transition-colors';
+const controlClass = `rounded-full ${buttonClass}`;
+const textButtonClass = `${buttonClass} inline-flex min-h-11 items-center gap-2 px-4 text-sm`;
 
 // Bewaart één keuze. Geeft false als dat niet lukt.
 async function saveFavorite(client: ReturnType<typeof supabaseForAlbumKey>, photoId: string, favorite: boolean) {
@@ -245,7 +247,8 @@ export default function PhotoGallery({ title, photos: allPhotos, favorites, down
                         </span>
                     )}
                 </button>
-                {favorites && (
+                {/* Tijdens het selecteren geen hartje: op een smalle foto passen beide niet */}
+                {favorites && !selection && (
                     <FavoriteButton
                         number={item.number}
                         active={favoriteIds.has(item.id)}
@@ -316,7 +319,7 @@ export default function PhotoGallery({ title, photos: allPhotos, favorites, down
                             aria-pressed={filter !== null}
                             disabled={!filter && favoriteCount === 0}
                             onClick={() => setFilter(filter ? null : new Set(favoriteIds))}
-                            className={`${controlClass} px-4 py-2 text-sm aria-pressed:bg-neutral-700 disabled:opacity-50`}
+                            className={`${textButtonClass} aria-pressed:bg-neutral-700 disabled:opacity-50`}
                         >
                             Alleen favorieten ({favoriteCount})
                         </button>
@@ -327,7 +330,7 @@ export default function PhotoGallery({ title, photos: allPhotos, favorites, down
                             type="button"
                             aria-pressed={selection !== null}
                             onClick={() => setSelection(selection ? null : new Set())}
-                            className={`${controlClass} px-4 py-2 text-sm aria-pressed:bg-neutral-700`}
+                            className={`${textButtonClass} aria-pressed:bg-neutral-700`}
                         >
                             Foto&apos;s selecteren
                         </button>
@@ -385,7 +388,7 @@ export default function PhotoGallery({ title, photos: allPhotos, favorites, down
                             </p>
                             <div className="flex flex-wrap items-center justify-end gap-2">
                                 {photo.downloadHref && (
-                                    <a href={photo.downloadHref} className={`${controlClass} px-4 py-2 text-sm`}>
+                                    <a href={photo.downloadHref} className={textButtonClass}>
                                         Download origineel
                                     </a>
                                 )}
@@ -394,16 +397,15 @@ export default function PhotoGallery({ title, photos: allPhotos, favorites, down
                                         number={photo.number}
                                         active={favoriteIds.has(photo.id)}
                                         onToggle={() => trackFavoriteSave(toggleFavorite(photo))}
-                                        className={`${controlClass} px-4 py-2 text-sm`}
+                                        className={textButtonClass}
                                     >
-                                        {' '}
                                         Favoriet
                                     </FavoriteButton>
                                 )}
                                 <button
                                     type="button"
                                     onClick={() => dialog.current?.close()} // Geeft de focus terug aan de foto
-                                    className={`${controlClass} px-4 py-2 text-sm`}
+                                    className={textButtonClass}
                                 >
                                     Sluiten
                                 </button>

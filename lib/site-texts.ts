@@ -41,6 +41,13 @@ export const TEXT_GROUPS = [
                 maxLength: 100,
                 optional: true,
             },
+            {
+                key: 'next_step',
+                label: 'Zin boven de contactknop, onderaan de homepagina en openbare albums',
+                value: 'Plan je een feest of event?',
+                maxLength: 100,
+                optional: true,
+            },
             { key: 'home_tab', label: 'Titel in het browsertabblad en in Google', value: 'XKMedia | Fotografie', maxLength: 100 },
             {
                 key: 'home_description',
@@ -84,7 +91,8 @@ export const TEXT_GROUPS = [
         title: 'Titel en tekst van de pagina',
         fields: [
             { key: 'services_title', label: 'Titel', value: 'Diensten', maxLength: 100 },
-            { key: 'services_intro', label: 'Tekst onder de titel (mag leeg blijven)', value: '', maxLength: 1000, multiline: true, optional: true },
+            { key: 'services_intro', label: 'Tekst onder de titel (mag leeg blijven). Wat na een lege regel komt, staat onder de diensten', value: '', maxLength: 1000, multiline: true, optional: true },
+            { key: 'button_service', label: 'Knop bij elke dienst', value: 'Vraag dit aan', maxLength: 40 },
             {
                 key: 'services_description',
                 label: 'Omschrijving voor Google',
@@ -149,7 +157,7 @@ export const TEXT_GROUPS = [
             {
                 key: 'favorites_intro',
                 label: 'Uitleg bij het kiezen van favorieten',
-                value: "Met de hartjes laat je weten welke foto's je favoriet zijn. Geef hier door wanneer je klaar bent.",
+                value: "Met de hartjes laat je weten welke foto's je favoriet zijn. Geef onder de foto's door wanneer je klaar bent.",
                 maxLength: 500,
                 multiline: true,
                 optional: true,

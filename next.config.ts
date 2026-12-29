@@ -19,6 +19,7 @@ const nextConfig: NextConfig = {
         turbopackFileSystemCacheForBuild: false,
     },
     images: {
+        localPatterns: [], // Eigen bestanden, zoals /preview, hoeft de server niet te verkleinen
         remotePatterns: [
             {
                 protocol: 'https',

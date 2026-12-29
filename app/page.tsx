@@ -6,6 +6,7 @@ import AlbumPicks from '@/components/AlbumPicks';
 import AlbumTiles from '@/components/AlbumTiles';
 import Footer from '@/components/Footer';
 import Navbar from '@/components/Navbar';
+import NextStep from '@/components/NextStep';
 import Opening from '@/components/Opening';
 import PortfolioPhotos from '@/components/PortfolioPhotos';
 import Reviews from '@/components/Reviews';
@@ -79,6 +80,8 @@ export default async function Home() {
                     <AlbumPicks title={texts.picks_title} albums={albums} />
 
                     <Reviews title={texts.reviews_title} />
+
+                    <NextStep />
                 </div>
             </main>
 

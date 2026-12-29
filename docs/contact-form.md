@@ -7,6 +7,9 @@ The form on `/contact` works in one of two ways. The server checks the settings 
   text, to `contact@xkmedia.be`. Press Reply in your mail app to answer the visitor. If sending fails, the message stays
   in the form and the visitor is pointed to the address below it.
 
+Visitors can also choose a service and fill in a date and place. These are optional and appear above the message in the
+email. The choices are the services from the dashboard. The button on each service opens the form with that one chosen.
+
 ## Setup
 
 ### 1. Add a domain in Resend
@@ -50,6 +53,7 @@ To go back to the mail app version, remove either variable and deploy again.
 
 - `components/ContactForm.tsx`: markup and texts to restyle. Keep the hidden `website` field and its `aria-hidden`.
 - `app/contact/page.tsx`: the page around the form.
+- `lib/contact-details.ts`: the optional fields and how they appear in the email.
 - `app/contact/send/route.ts`: checks on the input, spam protection and limits.
 - `netlify/edge-functions/contact-limit.ts`: the limit per visitor.
 - `lib/email.ts`: the recipient address, the subject and the call to Resend.

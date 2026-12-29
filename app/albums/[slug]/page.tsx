@@ -4,11 +4,13 @@ import { albumMetadata } from '@/lib/album-metadata';
 import { siteTexts } from '@/lib/load-site-texts';
 import { photoLinks } from '@/lib/photo-links';
 import { supabaseForAlbumKey } from '@/lib/supabase';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import AlbumDownload from '@/components/AlbumDownload';
 import FinishFavorites from '@/components/FinishFavorites';
 import Footer from '@/components/Footer';
 import Navbar from '@/components/Navbar';
+import NextStep from '@/components/NextStep';
 import PhotoGallery from '@/components/PhotoGallery';
 import RecordView from '@/components/RecordView';
 
@@ -104,8 +106,8 @@ export default async function AlbumDetailPage({ params, searchParams }: PageProp
                                 De favorieten konden niet worden geladen. Vernieuw de pagina.
                             </p>
                         )}
-                        {favoriteRows && (
-                            <FinishFavorites slug={slug} albumKey={String(key)} intro={texts.favorites_intro} />
+                        {favoriteRows && texts.favorites_intro && (
+                            <p className="mb-6 text-neutral-300 whitespace-pre-line break-words">{texts.favorites_intro}</p>
                         )}
                         <PhotoGallery
                             title={album.title}
@@ -117,11 +119,20 @@ export default async function AlbumDetailPage({ params, searchParams }: PageProp
                                     : undefined
                             }
                         />
+                        {favoriteRows && <FinishFavorites slug={slug} albumKey={String(key)} />}
                     </>
                 ) : (
                     <p className="text-neutral-500 text-center py-10">
                         Dit album bevat nog geen foto&apos;s.
                     </p>
+                )}
+
+                {album.is_public && (
+                    <NextStep>
+                        <Link href="/albums" className="underline underline-offset-4 hover:text-neutral-300 transition-colors">
+                            {texts.all_albums}
+                        </Link>
+                    </NextStep>
                 )}
             </main>
 
