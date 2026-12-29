@@ -25,7 +25,7 @@ export default function AlbumTiles({
                     <Link
                         key={album.id}
                         href={`/albums/${album.slug}`}
-                        className={`${albumWidth(index, albums.length)} group relative aspect-[3/2] rounded-xl overflow-hidden bg-neutral-800 border-2 border-neutral-700 hover:border-white transition-colors shadow-lg block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white`}
+                        className={`${albumWidth(index, albums.length)} frame group relative aspect-[3/2] rounded-xl overflow-hidden bg-neutral-800 border-2 border-neutral-700 hover:border-white transition-colors shadow-lg block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white`}
                     >
                         {cover && (
                             <Image
@@ -38,10 +38,10 @@ export default function AlbumTiles({
                             />
                         )}
                         {/* Dit verloop houdt de tekst leesbaar op een lichte foto: maak het niet lichter */}
-                        <div className="absolute inset-x-0 bottom-0 p-5 pt-24 bg-linear-to-t from-black via-black/75 to-transparent">
-                            <Title className="text-2xl font-bold text-white break-words">{album.title}</Title>
+                        <div className="absolute inset-x-0 bottom-0 p-7 pt-24 bg-linear-to-t from-black via-black/75 to-transparent">
+                            <Title className="text-2xl text-white break-words">{album.title}</Title>
                             <p className="mt-3 flex flex-wrap items-center gap-3 text-white">
-                                <span className="bg-white text-neutral-950 font-semibold px-4 py-2 rounded group-hover:bg-neutral-200 transition-colors">
+                                <span className="btn px-4 py-2">
                                     Bekijk album &rarr;
                                 </span>
                                 {count} {count === 1 ? 'foto' : "foto's"}

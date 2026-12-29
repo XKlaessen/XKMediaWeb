@@ -140,7 +140,7 @@ export default function ContactForm({ email, canSend, privacyLink }: ContactForm
             <button
                 type="submit"
                 disabled={sending}
-                className="w-full py-3 bg-white text-neutral-950 font-semibold rounded-lg hover:bg-neutral-200 transition-colors disabled:opacity-50"
+                className="btn w-full py-3 disabled:opacity-50"
             >
                 {canSend ? 'Versturen' : 'Open in e-mail'}
             </button>

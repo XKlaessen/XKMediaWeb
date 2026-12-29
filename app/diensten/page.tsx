@@ -59,7 +59,7 @@ export default async function ServicesPage() {
                 <div className="mt-10">
                     <Link
                         href="/contact"
-                        className="inline-block px-5 py-3 bg-white text-neutral-950 font-semibold rounded-lg hover:bg-neutral-200 transition-colors"
+                        className="btn px-5 py-3"
                     >
                         {texts.button_contact}
                     </Link>

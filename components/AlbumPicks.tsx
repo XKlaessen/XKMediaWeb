@@ -69,7 +69,7 @@ export default async function AlbumPicks({ title, albums }: { title: string; alb
                 href={`/albums/${photo.album.slug}`}
                 aria-label={`Bekijk album ${photo.album.title}${photo.description ? `: ${photo.description}` : ''}`}
                 style={{ aspectRatio: photo.ratio }}
-                className="group relative block w-full rounded-xl overflow-hidden bg-neutral-900 border border-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                className="frame frame-hover group relative block w-full rounded-xl overflow-hidden bg-neutral-900 border border-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
             >
                 <Image
                     src={photo.thumb}
@@ -88,7 +88,7 @@ export default async function AlbumPicks({ title, albums }: { title: string; alb
 
     return (
         <section aria-label={title || 'Foto’s uit de albums'} className="mt-24">
-            {title && <h2 className="text-3xl font-bold text-white mb-8 break-words">{title}</h2>}
+            {title && <h2 className="section-title text-3xl text-white mb-8 break-words">{title}</h2>}
             <div role="list" className="flex flex-wrap justify-center gap-4 md:gap-6 lg:[--gap:1.5rem]">
                 {mosaic(photos).map((block) => {
                     const part = photos.slice(

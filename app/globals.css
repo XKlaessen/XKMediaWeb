@@ -1,26 +1,129 @@
 @import "tailwindcss";
 
+/* ---------------------------------------------------------------------------
+   DE STIJL VAN DE SITE. Hier pas je kleuren, lettertypes en hoeken aan.
+   --------------------------------------------------------------------------- */
+@theme {
+  --color-neutral-950: #0b0b0e; /* achtergrond */
+  --color-neutral-900: #15151a; /* vlakken, zoals het contactformulier */
+  --color-neutral-800: #26262e; /* randen en lijnen */
+  --radius-xl: 0.25rem; /* hoeken van foto's en vlakken */
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Het verloop uit het logo, van links naar rechts */
+  --c1: #ff6a2b;
+  --c2: #f0143c;
+  --c3: #c0128a;
+  --c4: #6a2bf0;
+  --c5: #1c51fd;
+  --gradient: linear-gradient(90deg, var(--c1), var(--c2) 30%, var(--c3) 52%, var(--c4) 74%, var(--c5));
+  /* Donkerder, zodat witte tekst op een knop leesbaar blijft */
+  --gradient-button: linear-gradient(90deg, #d42a1c, #c3126b 45%, #6a2be0 75%, #1c51fd);
+  --font-title: var(--font-sora);
+  --title-weight: 700;
+  --title-case: none;
+  --title-width: 100%;
+  --button-radius: 0.25rem;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* TIJDELIJK: stijl 2 en 3 om te vergelijken. Stijl 1 staat hierboven. */
+html[data-look="2"] {
+  --font-title: var(--font-archivo);
+  --title-weight: 800;
+  --title-case: uppercase;
+  --title-width: 118%;
+  --radius-xl: 0;
+  --button-radius: 0;
+}
+html[data-look="3"] {
+  --font-title: var(--font-unbounded);
+  --title-weight: 600;
+  --radius-xl: 1rem;
+  --button-radius: 999px;
+}
+
+@layer base {
+  body {
+    background: var(--color-neutral-950);
+    color: var(--color-neutral-100);
+    font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-title), Arial, Helvetica, sans-serif;
+    font-stretch: var(--title-width);
+    font-weight: var(--title-weight);
+    text-transform: var(--title-case);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .btn {
+    display: inline-block;
+    border-radius: var(--button-radius);
+    background: #fff;
+    color: var(--color-neutral-950);
+    font-weight: 600;
+    text-align: center;
+    transition: background-color 0.2s, color 0.2s, filter 0.2s;
+  }
+  .btn:hover, .group:hover .btn { background: var(--gradient-button); color: #fff; }
+  html[data-look="3"] .btn { background: var(--gradient-button); color: #fff; }
+  html[data-look="3"] .btn:hover, html[data-look="3"] .group:hover .btn { filter: brightness(1.2); }
+
+  /* Lijn in de kleuren van het logo onder een tussentitel */
+  .section-title::after {
+    content: "";
+    display: block;
+    width: 4rem;
+    height: 3px;
+    margin-top: 0.9rem;
+    background: var(--gradient);
+  }
+
+  /* De hoekjes uit het logo. .frame-hover: pas zichtbaar als je de foto aanwijst */
+  .frame::after {
+    --size: 28px;
+    --line: 2px;
+    content: "";
+    position: absolute;
+    inset: 12px;
+    z-index: 1;
+    pointer-events: none;
+    background: var(--gradient);
+    mask:
+      linear-gradient(#000 0 0) 0 0 / var(--size) var(--line) no-repeat,
+      linear-gradient(#000 0 0) 0 0 / var(--line) var(--size) no-repeat,
+      linear-gradient(#000 0 0) 100% 0 / var(--size) var(--line) no-repeat,
+      linear-gradient(#000 0 0) 100% 0 / var(--line) var(--size) no-repeat,
+      linear-gradient(#000 0 0) 0 100% / var(--size) var(--line) no-repeat,
+      linear-gradient(#000 0 0) 0 100% / var(--line) var(--size) no-repeat,
+      linear-gradient(#000 0 0) 100% 100% / var(--size) var(--line) no-repeat,
+      linear-gradient(#000 0 0) 100% 100% / var(--line) var(--size) no-repeat;
+    opacity: 0;
+    transition: opacity 0.25s, inset 0.25s;
+  }
+  html[data-look="2"] .frame::after { opacity: 1; background: #fff; }
+  html[data-look="2"] .frame-hover::after { opacity: 0; inset: 22px; }
+  html[data-look="2"] .frame:hover::after, html[data-look="2"] .frame:focus-visible::after { opacity: 1; inset: 12px; background: #fff; }
+
+  .hero { position: relative; }
+  html[data-look="2"] .hero { padding: 3.5rem 2rem; }
+  html[data-look="2"] .hero.frame::after { --size: 64px; --line: 4px; inset: 0; background: var(--gradient); }
+
+  /* Licht zoals op de foto: rood van links, blauw van rechts */
+  html[data-look="3"] .glow {
+    background:
+      radial-gradient(55rem 34rem at 4% 0, rgb(240 40 40 / 0.34), transparent 70%),
+      radial-gradient(60rem 38rem at 96% 4rem, rgb(28 81 253 / 0.4), transparent 70%),
+      radial-gradient(40rem 26rem at 52% 0, rgb(150 30 200 / 0.22), transparent 70%),
+      var(--color-neutral-950);
+  }
 }

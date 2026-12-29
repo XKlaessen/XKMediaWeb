@@ -1,6 +1,7 @@
 // src/components/Navbar.tsx
 import Link from 'next/link';
 import { connection } from 'next/server';
+import Logo from '@/components/Logo';
 import { siteTexts } from '@/lib/load-site-texts';
 import { supabase } from '@/lib/supabase';
 
@@ -28,8 +29,8 @@ export default async function Navbar() {
                 className={`max-w-7xl mx-auto px-6 min-h-20 py-3 flex flex-wrap items-center justify-between gap-y-2 ${showServices ? 'gap-x-4' : ''}`}
             >
                 {/* Logo / Naam */}
-                <Link href="/" className="text-xl font-bold tracking-wider text-white">
-                    XKMedia <span className="text-neutral-500"></span>
+                <Link href="/" className="block">
+                    <Logo className="h-12 w-auto" />
                 </Link>
 
                 {/* Menu links */}

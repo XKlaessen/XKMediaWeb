@@ -58,7 +58,7 @@ export default async function AboutPage() {
                 <div className="mt-10 flex flex-wrap gap-4">
                     <Link
                         href="/contact"
-                        className="px-5 py-3 bg-white text-neutral-950 font-semibold rounded-lg hover:bg-neutral-200 transition-colors"
+                        className="btn px-5 py-3"
                     >
                         {texts.button_contact}
                     </Link>

@@ -30,13 +30,13 @@ export default async function Home() {
     const albums = allAlbums ?? [];
 
     return (
-        <div className="min-h-screen bg-neutral-950 text-neutral-100 selection:bg-neutral-800">
+        <div className="glow min-h-screen bg-neutral-950 text-neutral-100 selection:bg-neutral-800">
             <Navbar />
 
             <main className="max-w-7xl mx-auto px-6 py-16">
                 {/* Hero Sectie */}
-                <section className="mb-20 text-center max-w-2xl mx-auto">
-                    <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight text-white mb-6 whitespace-pre-line break-words">
+                <section className="hero frame mb-20 text-center max-w-3xl mx-auto">
+                    <h1 className="text-4xl md:text-6xl text-white mb-6 whitespace-pre-line break-words">
                         {texts.home_title}
                     </h1>
                     {texts.home_intro && (
@@ -47,7 +47,7 @@ export default async function Home() {
                     {albums.length > 0 && (
                         <a
                             href="#albums"
-                            className="inline-block mt-8 bg-white text-neutral-950 font-semibold px-6 py-3 rounded hover:bg-neutral-200 transition-colors"
+                            className="btn mt-8 px-6 py-3"
                         >
                             {texts.button_albums}
                         </a>
@@ -69,7 +69,7 @@ export default async function Home() {
 
                 {albums.length > 0 && (
                     <section id="albums" aria-labelledby="albums-title" className="mt-24 scroll-mt-24">
-                        <h2 id="albums-title" className="text-3xl font-bold text-white mb-8 break-words">
+                        <h2 id="albums-title" className="section-title text-3xl text-white mb-8 break-words">
                             {texts.albums_title}
                         </h2>
                         <AlbumTiles albums={albums.slice(0, MAX_ALBUMS)} />
@@ -77,7 +77,7 @@ export default async function Home() {
                             <div className="mt-10 text-center">
                                 <Link
                                     href="/albums"
-                                    className="inline-block bg-white text-neutral-950 font-semibold px-6 py-3 rounded hover:bg-neutral-200 transition-colors"
+                                    className="btn px-6 py-3"
                                 >
                                     {texts.all_albums} ({albums.length})
                                 </Link>

@@ -182,7 +182,7 @@ export default function PhotoGallery({ title, photos: allPhotos, favorites, narr
             style={{ '--wide': wide } as React.CSSProperties}
             className={`${textClass} ${wide ? 'lg:[flex:var(--wide)] lg:flex lg:flex-col lg:justify-center' : ''}`}
         >
-            {heading && <h2 className="text-2xl font-bold text-white">{heading}</h2>}
+            {heading && <h2 className="section-title text-2xl text-white">{heading}</h2>}
             <p className="text-lg text-neutral-200 leading-relaxed whitespace-pre-line">{body}</p>
         </div>
     );
@@ -205,7 +205,7 @@ export default function PhotoGallery({ title, photos: allPhotos, favorites, narr
                     // Dit label vervangt voor schermlezers de alt-tekst, dus de beschrijving hoort er ook in
                     aria-label={`Bekijk foto ${item.number} van ${allPhotos.length} op volledig scherm${item.description ? `: ${item.description}` : ''}`}
                     style={{ aspectRatio: item.ratio }}
-                    className="group relative block w-full rounded-xl overflow-hidden bg-neutral-900 border border-neutral-800 shadow-lg cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                    className="frame frame-hover group relative block w-full rounded-xl overflow-hidden bg-neutral-900 border border-neutral-800 shadow-lg cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
                 >
                     <Image
                         src={large ? item.src : item.thumb}
