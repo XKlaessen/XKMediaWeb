@@ -55,11 +55,9 @@ export async function albumMetadata(slug: string, key: string | string[] | undef
 }
 
 // Elk adres met andere tekens achter ? zou apart worden opgehaald en bewaard. Dat kost tegoed bij Netlify, dus
-// zo'n adres verwijst enkel door. Geeft null als er niets achter het adres staat.
+// zo'n adres geeft geen foto. Niet doorverwijzen: Netlify plakt die tekens weer achter het nieuwe adres.
 export function withoutQuery(request: Request): Response | null {
-    const url = new URL(request.url);
-    if (!url.search) return null;
-    return new Response(null, { status: 308, headers: { Location: url.pathname, 'Cache-Control': 'public, max-age=86400' } });
+    return new URL(request.url).search ? noImage() : null;
 }
 
 const noImage = () => new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
