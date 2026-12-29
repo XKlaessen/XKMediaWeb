@@ -110,6 +110,7 @@ export default async function AlbumDetailPage({ params, searchParams }: PageProp
                         <PhotoGallery
                             title={album.title}
                             photos={photos}
+                            downloadName={downloadHrefs.length > 0 ? slug : undefined}
                             favorites={
                                 favoriteRows
                                     ? { albumKey: String(key), photoIds: favoriteRows.map((row) => row.photo_id) }

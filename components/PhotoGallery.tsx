@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import FavoriteButton from '@/components/FavoriteButton';
+import SelectionBar from '@/components/SelectionBar';
 import { trackFavoriteSave } from '@/lib/favorite-saves';
 import { mosaic } from '@/lib/mosaic';
 import { supabaseForAlbumKey } from '@/lib/supabase';
@@ -29,6 +30,7 @@ interface PhotoGalleryProps {
     title: string;
     photos: GalleryPhoto[];
     favorites?: { albumKey: string; photoIds: string[] }; // Alleen bij privéalbums
+    downloadName?: string; // Laat de bezoeker foto's selecteren om samen te downloaden; alleen bij privéalbums
     narrow?: boolean; // Voor een smalle pagina: lagere rijen, zodat er twee liggende foto's naast elkaar passen
     texts?: GalleryText[]; // Tekst tussen de foto's
     mosaic?: boolean; // Op grote schermen een indeling met blikvangers, zie lib/mosaic.ts
@@ -78,12 +80,14 @@ async function saveFavorite(client: ReturnType<typeof supabaseForAlbumKey>, phot
     return photo !== null;
 }
 
-export default function PhotoGallery({ title, photos: allPhotos, favorites, narrow = false, texts = [], mosaic: useMosaic = false }: PhotoGalleryProps) {
+export default function PhotoGallery({ title, photos: allPhotos, favorites, downloadName, narrow = false, texts = [], mosaic: useMosaic = false }: PhotoGalleryProps) {
     const [favoriteIds, setFavoriteIds] = useState(() => new Set(favorites?.photoIds));
     // De foto's die favoriet waren toen het filter aanging; null = alles tonen. Wie een favoriet
     // weghaalt, houdt de foto in beeld, zodat er niets verspringt en je je kunt bedenken.
     const [filter, setFilter] = useState<Set<string> | null>(null);
     const [message, setMessage] = useState('');
+    const [selection, setSelection] = useState<Set<string> | null>(null); // null = niet aan het selecteren
+    const selectButton = useRef<HTMLButtonElement>(null);
     // Laatste keuze per foto waarvan het opslaan nog loopt
     const pending = useRef(new Map<string, boolean>());
     const [current, setCurrent] = useState<number | null>(null);
@@ -94,6 +98,10 @@ export default function PhotoGallery({ title, photos: allPhotos, favorites, narr
     const numbered = allPhotos.map((item, index) => ({ ...item, number: index + 1, ratio: item.ratio ?? 1 }));
     const photos = filter ? numbered.filter((item) => filter.has(item.id)) : numbered;
     const favoriteCount = allPhotos.filter((item) => favoriteIds.has(item.id)).length;
+    // Alleen wat in beeld is telt mee, zodat je met het filter aan geen verborgen foto's downloadt
+    const selected = photos.flatMap(({ id, number, downloadHref }) =>
+        downloadHref && selection?.has(id) ? [{ href: downloadHref, number }] : [],
+    );
     const isOpen = current !== null;
     const photo = isOpen ? photos[current] : null;
 
@@ -144,6 +152,13 @@ export default function PhotoGallery({ title, photos: allPhotos, favorites, narr
         pending.current.delete(id);
     };
 
+    const toggleSelected = (id: string) =>
+        setSelection((ids) => {
+            const next = new Set(ids);
+            if (!next.delete(id)) next.add(id);
+            return next;
+        });
+
     const show = (index: number) => {
         setState('loading');
         setCurrent(index);
@@ -189,6 +204,7 @@ export default function PhotoGallery({ title, photos: allPhotos, favorites, narr
 
     const renderPhoto = (item: (typeof photos)[number], index: number, wide?: string) => {
         const large = useMosaic && item.featured;
+        const isSelected = selection?.has(item.id);
         // Maal 100, want met een totaal onder 1 vult een staande foto alleen de rij niet
         const flow =
             large && item.ratio >= 1 ? '1 1 100%' : `${item.ratio * 100} 1 calc(${item.ratio} * var(--row))`;
@@ -201,11 +217,12 @@ export default function PhotoGallery({ title, photos: allPhotos, favorites, narr
             >
                 <button
                     type="button"
-                    onClick={() => show(index)}
+                    onClick={() => (selection ? toggleSelected(item.id) : show(index))}
+                    aria-pressed={selection ? isSelected : undefined}
                     // Dit label vervangt voor schermlezers de alt-tekst, dus de beschrijving hoort er ook in
-                    aria-label={`Bekijk foto ${item.number} van ${allPhotos.length} op volledig scherm${item.description ? `: ${item.description}` : ''}`}
+                    aria-label={`${selection ? `Selecteer foto ${item.number}` : `Bekijk foto ${item.number} van ${allPhotos.length} op volledig scherm`}${item.description ? `: ${item.description}` : ''}`}
                     style={{ aspectRatio: item.ratio }}
-                    className="frame frame-hover group relative block w-full rounded-xl overflow-hidden bg-neutral-900 border border-neutral-800 shadow-lg cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                    className={`frame frame-hover group relative block w-full rounded-xl overflow-hidden bg-neutral-900 border border-neutral-800 shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white ${selection ? 'cursor-pointer' : 'cursor-zoom-in'} ${isSelected ? 'ring-4 ring-white' : ''}`}
                 >
                     <Image
                         src={large ? item.src : item.thumb}
@@ -219,6 +236,14 @@ export default function PhotoGallery({ title, photos: allPhotos, favorites, narr
                         }
                         className="object-cover group-hover:scale-105 transition-transform duration-300"
                     />
+                    {selection && (
+                        <span
+                            aria-hidden="true"
+                            className={`absolute left-3 top-3 z-2 flex size-8 items-center justify-center border-2 border-white text-lg font-bold ${isSelected ? 'bg-white text-neutral-950' : 'bg-black/50'}`}
+                        >
+                            {isSelected && '✓'}
+                        </span>
+                    )}
                 </button>
                 {favorites && (
                     <FavoriteButton
@@ -283,17 +308,30 @@ export default function PhotoGallery({ title, photos: allPhotos, favorites, narr
 
     return (
         <>
-            {favorites && (
-                <div className="mb-6 flex">
-                    <button
-                        type="button"
-                        aria-pressed={filter !== null}
-                        disabled={!filter && favoriteCount === 0}
-                        onClick={() => setFilter(filter ? null : new Set(favoriteIds))}
-                        className={`${controlClass} px-4 py-2 text-sm aria-pressed:bg-neutral-700 disabled:opacity-50`}
-                    >
-                        Alleen favorieten ({favoriteCount})
-                    </button>
+            {(favorites || downloadName) && (
+                <div className="mb-6 flex flex-wrap gap-3">
+                    {favorites && (
+                        <button
+                            type="button"
+                            aria-pressed={filter !== null}
+                            disabled={!filter && favoriteCount === 0}
+                            onClick={() => setFilter(filter ? null : new Set(favoriteIds))}
+                            className={`${controlClass} px-4 py-2 text-sm aria-pressed:bg-neutral-700 disabled:opacity-50`}
+                        >
+                            Alleen favorieten ({favoriteCount})
+                        </button>
+                    )}
+                    {downloadName && (
+                        <button
+                            ref={selectButton}
+                            type="button"
+                            aria-pressed={selection !== null}
+                            onClick={() => setSelection(selection ? null : new Set())}
+                            className={`${controlClass} px-4 py-2 text-sm aria-pressed:bg-neutral-700`}
+                        >
+                            Foto&apos;s selecteren
+                        </button>
+                    )}
                 </div>
             )}
 
@@ -307,11 +345,29 @@ export default function PhotoGallery({ title, photos: allPhotos, favorites, narr
 
             {/* Vast in beeld, want de klant kan ver naar beneden zijn gescrold */}
             {favorites && (
-                <div role="status" className="fixed inset-x-4 bottom-4 z-10 flex justify-center pointer-events-none">
+                <div role="status" className="fixed inset-x-4 bottom-32 sm:bottom-20 z-10 flex justify-center pointer-events-none">
                     {!isOpen && message && (
                         <p className="rounded bg-neutral-900 border border-neutral-700 px-4 py-2 text-sm">{message}</p>
                     )}
                 </div>
+            )}
+
+            {downloadName && selection && (
+                <>
+                    {/* Ruimte, zodat de balk de laatste foto's niet bedekt */}
+                    <div aria-hidden="true" className="h-28" />
+                    <SelectionBar
+                        name={downloadName}
+                        selected={selected}
+                        total={photos.length}
+                        onAll={() => setSelection(new Set(photos.map(({ id }) => id)))}
+                        onNone={() => setSelection(new Set())}
+                        onClose={() => {
+                            setSelection(null);
+                            selectButton.current?.focus({ preventScroll: true });
+                        }}
+                    />
+                </>
             )}
 
             {photo && current !== null && (

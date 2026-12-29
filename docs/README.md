@@ -10,6 +10,7 @@
 | Expiry date for a client link | [link-expiry.md](link-expiry.md) |
 | Photo order | [photo-order.md](photo-order.md) |
 | Client favourites | [favorites.md](favorites.md) |
+| Downloading photos | [downloads.md](downloads.md) |
 | Forgot password | [forgot-password.md](forgot-password.md) |
 | Contact form | [contact-form.md](contact-form.md) |
 | Link previews when sharing | [link-previews.md](link-previews.md) |
