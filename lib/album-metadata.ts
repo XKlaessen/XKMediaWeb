@@ -29,7 +29,7 @@ export async function albumMetadata(slug: string, key: string | string[] | undef
     // De databaseregels geven een privéalbum alleen terug als de sleutel klopt
     const { data: album } = await supabaseForAlbumKey(key)
         .from('albums')
-        .select('id, title, is_public')
+        .select('id, title, is_public, photos(count)')
         .eq('slug', slug)
         .maybeSingle();
     if (!album) return HIDDEN;
@@ -39,8 +39,12 @@ export async function albumMetadata(slug: string, key: string | string[] | undef
     const path = `/albums/${encodeURIComponent(slug)}`;
     const hasCover = (await publicCovers()).some((cover) => cover.album_id === album.id);
 
+    const count = album.photos[0]?.count ?? 0;
+    const photos = count === 1 ? 'de foto' : `alle ${count} foto's`;
+
     return {
         title: album.title,
+        description: count > 0 ? `Bekijk ${photos} van ${album.title}, gemaakt door XKMedia.` : undefined,
         alternates: { canonical: path },
         openGraph: {
             ...OPEN_GRAPH,

@@ -10,8 +10,8 @@ description and photo.
 | Private album, correct link | Album title only | Never |
 | Unknown album, wrong or expired key | Generic site title | Never |
 
-The description is the page's own description if it has one (Over, Contact, Privacy), otherwise the site description from
-`app/layout.tsx`. Private albums also ask search engines not to index them.
+A public album's description names the album and its number of photos. Other pages use their own description; most can be
+changed in the dashboard as **Omschrijving voor Google**. A private album only gets the general line from `app/layout.tsx`. Private albums also ask search engines not to index them.
 Anyone who can read a private link in a chat can also open the album, so the link itself remains the secret.
 
 ## Using it

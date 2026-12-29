@@ -18,7 +18,8 @@ export const metadata: Metadata = {
     template: "%s | XKMedia",
     default: "XKMedia | Fotografie",
   },
-  description: "Portfolio van XKMedia: landschap, urban en portretfotografie.",
+  // Alleen voor pagina's zonder eigen omschrijving, zoals een privéalbum
+  description: "Fotografie door XKMedia.",
   // Titel en omschrijving neemt Next per pagina over, ook voor Twitter. Een pagina die zelf
   // openGraph instelt, vervangt dit hele blok.
   openGraph: {

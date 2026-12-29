@@ -9,7 +9,11 @@ import { publicAlbums } from '@/lib/public-albums';
 
 export async function generateMetadata(): Promise<Metadata> {
     const texts = await siteTexts();
-    return { title: texts.all_albums, alternates: { canonical: '/albums' } };
+    return {
+        title: texts.all_albums,
+        description: `Alle albums van XKMedia. ${texts.home_description}`,
+        alternates: { canonical: '/albums' },
+    };
 }
 
 // Alle openbare albums. De homepagina toont alleen de nieuwste.
