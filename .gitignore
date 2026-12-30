@@ -43,3 +43,6 @@ next-env.d.ts
 # demo: eigen voorbeeldfoto's
 /demo/photos/*
 !/demo/photos/.gitkeep
+
+# Alles hierin staat ook los in logo/versies
+/logo/*.zip

@@ -102,6 +102,7 @@ export async function createContent() {
             slug: title.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
             access_key: uuid(`sleutel ${title}`),
             is_public,
+            intro_text: is_public && number === 0 ? 'Voorbeeldtekst. Een korte inleiding bij dit album.' : '',
             favorites_enabled: favorites > 0,
             welcome_text: number === PUBLIC_ALBUMS.length ? 'Voorbeeldtekst. Bedankt voor de fijne dag!\nVeel plezier met de foto\'s.' : '',
             last_viewed_at: null,

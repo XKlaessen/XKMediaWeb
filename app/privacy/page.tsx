@@ -78,8 +78,8 @@ export default async function PrivacyPage() {
                         </p>
                     </Section>
 
-                    <Section title="Als je een privéalbum hebt">
-                        <p>Voor een privéalbum bewaar ik:</p>
+                    <Section title="Als je een persoonlijke albumlink hebt">
+                        <p>Voor een album met zo&apos;n link bewaar ik:</p>
                         <ul>
                             <li>
                                 je foto&apos;s, de titel van het album en eventueel een welkomsttekst of beschrijvingen

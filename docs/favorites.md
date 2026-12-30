@@ -1,11 +1,11 @@
 # Favourites
 
-Clients can mark photos in a private album as favourites. The owner sees which photos they chose.
+With the client link, clients can mark photos in an album as favourites. The owner sees which photos they chose.
 This is off by default and can be switched on per album.
 
 ## Switching it on
 
-On the page of a private album, under **Favorieten van de klant**, tick **De klant kan favorieten kiezen**. It saves
+On the page of an album, under **Favorieten van de klant**, tick **De klant kan favorieten kiezen**. It saves
 immediately; the client sees the hearts after reloading the page.
 
 Switching it off hides the hearts and the filter for the client. Choices already made are kept and stay visible to the
@@ -14,7 +14,7 @@ page open sees a message that saving failed.
 
 ## What it does
 
-- With favourites on, each photo in a private album has a heart button, in the grid and in the full-screen viewer.
+- With favourites on, each photo has a heart button, in the grid and in the full-screen viewer.
 - There is one shared list per album. Everyone with the client link sees and changes the same list.
   Changes by someone else appear after reloading the page.
 - "Alleen favorieten" shows only the favourites. The viewer's previous and next buttons then follow that selection.
@@ -23,7 +23,7 @@ page open sees a message that saving failed.
 - A click shows immediately and is saved in the background. If saving fails, the heart goes back and a message appears.
 - A short line explains the hearts, with a button to tell the owner the choice is finished. See
   [client-signals.md](client-signals.md).
-- Public albums have no favourite controls.
+- Without the client link, a public album has no favourite controls.
 
 ## For the owner
 
@@ -44,7 +44,7 @@ The `photo_favorites` table and its access rules come from
 
 | File | Holds |
 | --- | --- |
-| `app/albums/[slug]/page.tsx` | Loads the favourites on the server, for private albums only |
+| `app/albums/[slug]/page.tsx` | Loads the favourites on the server, only with the client link |
 | `components/PhotoGallery.tsx` | Saving, filter and messages; markup of the grid, filter button and viewer |
 | `components/FinishFavorites.tsx` | The explanation and the "done choosing" button |
 | `components/FavoriteButton.tsx` | Markup of the heart button; its classes are passed in by `PhotoGallery` |

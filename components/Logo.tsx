@@ -1,12 +1,12 @@
 import { useId } from 'react';
 
-// Het logo als tekening, dus scherp op elk formaat. Losse bestanden staan in de map logo/.
+// Het logo als tekening, dus scherp op elk formaat. Losse bestanden staan in de map logo/versies/.
 // De kleuren komen uit app/globals.css (--c1 tot --c5).
 export default function Logo({ media = false, className }: { media?: boolean; className?: string }) {
     const id = useId();
     const paint = `url(#${id})`;
     return (
-        <svg viewBox={media ? '294 206 1385 976' : '304 216 1365 910'} role="img" aria-label="XKMedia" className={className}>
+        <svg viewBox={media ? '294 235 1385 947' : '304 245 1365 881'} role="img" aria-label="XKMedia" className={className}>
             <defs>
                 <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="319" y1="0" x2="1654" y2="0">
                     {[0, 0.3, 0.52, 0.74, 1].map((offset, i) => (
@@ -22,7 +22,7 @@ export default function Logo({ media = false, className }: { media?: boolean; cl
                 fill="none"
                 stroke={paint}
                 strokeWidth={media ? 10 : 24}
-                d="M319 424V308A49 49 0 0 1 368 260H473.5M1489 231H1605A49 49 0 0 1 1654 280V385M319 957V1063A49 49 0 0 0 368 1111H484M1500 1111H1605A49 49 0 0 0 1654 1063V947"
+                d="M319 424V308A49 49 0 0 1 368 260H473.5M1489 260H1605A49 49 0 0 1 1654 309V414M319 957V1063A49 49 0 0 0 368 1111H484M1500 1111H1605A49 49 0 0 0 1654 1063V947"
             />
             {media && (
                 <path

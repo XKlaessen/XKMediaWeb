@@ -1,6 +1,6 @@
 # Downloading photos
 
-Only private albums can be downloaded. Clients get the files exactly as they were uploaded, so upload the size the client
+Downloading only works with an album's [client link](client-link.md), for private and public albums. Clients get the files exactly as they were uploaded, so upload the size the client
 should receive.
 
 ## What a client can do
@@ -18,8 +18,8 @@ of the photo in it. Changing the selection during a download doesn't affect that
 The browser fetches the photos from Cloudflare one by one and makes the zip itself, so it barely uses Netlify. The whole zip
 has to fit in the memory of the device: for large albums, a computer is safer than a phone.
 
-`/albums/[slug]/download` checks the client key for every photo and redirects to a temporary link. For public albums it
-always answers "not found".
+`/albums/[slug]/download` checks the client key for every photo and redirects to a temporary link. Without a
+valid key it answers "not found", also for public albums.
 
 | File | Contains |
 | --- | --- |

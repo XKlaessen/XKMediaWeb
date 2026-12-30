@@ -1,6 +1,7 @@
 // src/app/albums/[slug]/page.tsx
 import type { Metadata } from 'next';
 import { albumMetadata } from '@/lib/album-metadata';
+import { clientAlbum } from '@/lib/client-album';
 import { siteTexts } from '@/lib/load-site-texts';
 import { photoLinks } from '@/lib/photo-links';
 import { supabaseForAlbumKey } from '@/lib/supabase';
@@ -33,7 +34,7 @@ export default async function AlbumDetailPage({ params, searchParams }: PageProp
     // 1. Haal het album op uit de database op basis van de slug
     const { data: album, error: albumError } = await supabase
         .from('albums')
-        .select('*')
+        .select('id, title, is_public, intro_text') // Andere kolommen mag een bezoeker niet lezen
         .eq('slug', slug)
         .single();
 
@@ -43,6 +44,9 @@ export default async function AlbumDetailPage({ params, searchParams }: PageProp
 
     // 2. De databaseregels geven een privéalbum alleen terug als de sleutel klopt.
     //    Zonder juiste sleutel is er dus geen album en tonen we hierboven al een 404.
+    //    Een openbaar album ziet iedereen, maar alleen met de klantenlink zijn er extra functies.
+    const link = await clientAlbum(supabase);
+    const client = link?.id === album.id ? link : null;
 
     // 3. Haal alle foto's op via het album ID (aangepast van slug naar album_id)
     const { data: photoRows, error: photosError } = await supabase
@@ -56,19 +60,19 @@ export default async function AlbumDetailPage({ params, searchParams }: PageProp
         console.error("Fout bij ophalen foto's:", photosError.message);
     }
 
-    // Alleen klanten met een privéalbum kunnen de originele bestanden downloaden
+    // Alleen wie de klantenlink heeft, kan de originele bestanden downloaden
     const photos = (await photoLinks(supabase, photoRows ?? [])).map((photo) => ({
         ...photo,
-        downloadHref: album.is_public
-            ? undefined
-            : `/albums/${encodeURIComponent(slug)}/download?${new URLSearchParams({ photo: photo.id, key: String(key) })}`,
+        downloadHref: client
+            ? `/albums/${encodeURIComponent(slug)}/download?${new URLSearchParams({ photo: photo.id, key: String(key) })}`
+            : undefined,
     }));
     const downloadHrefs = photos.flatMap(({ downloadHref }) => downloadHref ?? []);
 
-    // 4. Favorieten horen alleen bij privéalbums waar ze aanstaan; de sleutel geeft precies die van dit album vrij
-    const { data: favoriteRows, error: favoritesError } = album.is_public || !album.favorites_enabled
-        ? { data: null, error: null }
-        : await supabase.from('photo_favorites').select('photo_id');
+    // 4. Favorieten horen alleen bij een klantenlink van een album waar ze aanstaan; de sleutel geeft precies die van dit album vrij
+    const { data: favoriteRows, error: favoritesError } = client?.favorites_enabled
+        ? await supabase.from('photo_favorites').select('photo_id')
+        : { data: null, error: null };
 
     if (favoritesError) {
         console.error('Fout bij ophalen favorieten:', favoritesError.message);
@@ -79,7 +83,7 @@ export default async function AlbumDetailPage({ params, searchParams }: PageProp
     return (
         <div className="site min-h-screen bg-neutral-950 text-neutral-100 selection:bg-neutral-800">
             <Navbar />
-            {!album.is_public && <RecordView albumKey={String(key)} />}
+            {client && <RecordView albumKey={String(key)} />}
 
             <main className="max-w-7xl mx-auto px-6 py-16">
                 {/* Album Titel */}
@@ -90,9 +94,17 @@ export default async function AlbumDetailPage({ params, searchParams }: PageProp
                     <p className="text-neutral-300 break-words">
                         {album.is_public ? texts.album_public : texts.album_private}
                     </p>
-                    {!album.is_public && album.welcome_text && (
-                        <p className="mt-6 max-w-2xl text-neutral-300 leading-relaxed whitespace-pre-line break-words">
-                            {album.welcome_text}
+                    {[client?.welcome_text, album.is_public && album.intro_text].map(
+                        (text, index) =>
+                            text && (
+                                <p key={index} className="mt-6 max-w-2xl text-neutral-200 leading-relaxed whitespace-pre-line break-words">
+                                    {text}
+                                </p>
+                            ),
+                    )}
+                    {key !== undefined && !client && (
+                        <p className="mt-6 max-w-2xl text-amber-200">
+                            Downloaden werkt niet meer via deze link. Vraag me gerust een nieuwe.
                         </p>
                     )}
                     {downloadHrefs.length > 0 && <AlbumDownload name={slug} hrefs={downloadHrefs} />}

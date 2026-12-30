@@ -33,7 +33,7 @@ photos. The gradient is only for the logo, the corners of the opening photo and 
 
 ## Logo
 
-- `logo/`: files to use elsewhere, in white, black and colour, as SVG and transparent PNG.
+- `logo/versies/`: files to use elsewhere, in white, black and colour, as SVG and transparent PNG.
 - `components/Logo.tsx`: the logo on the site. Follows `--c1` to `--c5`.
 - `app/icon.svg`, `app/favicon.ico` and `app/apple-icon.png`: the icon in the browser tab and on a phone. These don't
   follow the colours automatically.

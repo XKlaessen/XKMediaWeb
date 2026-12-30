@@ -1,4 +1,5 @@
 import type { NextRequest } from 'next/server';
+import { clientAlbum } from '@/lib/client-album';
 import { downloadUrl } from '@/lib/photos';
 import { originalUrl } from '@/lib/r2';
 import { supabaseForAlbumKey } from '@/lib/supabase';
@@ -17,14 +18,13 @@ export async function GET(request: NextRequest, ctx: RouteContext<'/albums/[slug
     const key = request.nextUrl.searchParams.get('key') ?? undefined;
     if (!photoId) return notFound();
 
-    // De databaseregels geven een privéalbum alleen terug als de sleutel klopt
+    // Downloaden kan alleen met de klantenlink van dit album, ook als het openbaar is
     const supabase = supabaseForAlbumKey(key);
-    const { data: album } = await supabase
-        .from('albums')
-        .select('id, is_public')
-        .eq('slug', slug)
-        .maybeSingle();
-    if (!album || album.is_public) return notFound(); // Openbare albums zijn alleen om te bekijken
+    const [{ data: album }, client] = await Promise.all([
+        supabase.from('albums').select('id').eq('slug', slug).maybeSingle(),
+        clientAlbum(supabase),
+    ]);
+    if (!album || client?.id !== album.id) return notFound();
 
     const { data: photo } = await supabase
         .from('photos')

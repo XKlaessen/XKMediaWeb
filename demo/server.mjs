@@ -8,7 +8,7 @@ import { createContent } from './content.mjs';
 const SIZES = { original: 2400, web: 2000, thumb: 1200 };
 const USER = { id: randomUUID(), aud: 'authenticated', role: 'authenticated', email: 'demo@example.com', app_metadata: {}, user_metadata: {}, created_at: new Date().toISOString() };
 const DEFAULTS = {
-    albums: () => ({ id: randomUUID(), access_key: randomUUID(), is_public: false, expires_at: null, favorites_enabled: false, welcome_text: '', last_viewed_at: null, favorites_done_at: null }),
+    albums: () => ({ id: randomUUID(), access_key: randomUUID(), is_public: false, expires_at: null, favorites_enabled: false, intro_text: '', welcome_text: '', last_viewed_at: null, favorites_done_at: null }),
     photos: () => ({ id: randomUUID(), image_url: null, storage_key: null, is_cover: false, position: null, width: null, height: null, description: '', file_number: null }),
     portfolio_photos: () => ({ id: randomUUID(), featured: false, position: null, description: '', file_number: null }),
     portfolio_texts: () => ({ id: randomUUID(), title: '', position: null }),
@@ -49,7 +49,8 @@ export async function startServer(port) {
         const albums = tables.albums.filter((album) => album.is_public || byKey(album));
         const ids = new Set(albums.map((album) => album.id));
         const photos = tables.photos.filter((photo) => ids.has(photo.album_id));
-        const own = new Set(photos.filter((photo) => !albums.find((a) => a.id === photo.album_id).is_public).map((p) => p.id));
+        const clientAlbum = tables.albums.find(byKey);
+        const own = new Set(photos.filter((photo) => clientAlbum?.favorites_enabled && photo.album_id === clientAlbum.id).map((p) => p.id));
         return {
             admin,
             albums,
@@ -62,7 +63,7 @@ export async function startServer(port) {
             services: tables.services,
             reviews: tables.reviews,
             own,
-            clientAlbum: albums.find((album) => !album.is_public && byKey(album)),
+            clientAlbum,
         };
     }
 
@@ -102,6 +103,10 @@ export async function startServer(port) {
                 return cover ? [{ album_id: album.id, id: cover.id, image_url: null, storage_key: cover.storage_key }] : [];
             });
         }
+        if (name === 'client_album') {
+            const { id, welcome_text, favorites_enabled } = view.clientAlbum ?? {};
+            return id ? [{ id, welcome_text, favorites_enabled }] : [];
+        }
         if (name === 'record_album_view') {
             if (view.clientAlbum) view.clientAlbum.last_viewed_at = new Date().toISOString();
             return null;
@@ -139,6 +144,12 @@ export async function startServer(port) {
         const { method } = request;
         const mayWrite = view.admin || table === 'photo_favorites';
         if (method !== 'GET' && !mayWrite) return [403, { code: '42501', message: 'geen toegang' }];
+
+        // Bezoekers mogen niet alle kolommen van een album lezen
+        const columns = (url.searchParams.get('select') ?? '*').replace(/\w+\([^)]*\)/g, '').split(',').filter(Boolean);
+        if (table === 'albums' && !view.admin && [...columns, ...url.searchParams.keys()].some((name) => /^(\*|access_key|expires_at|favorites_enabled|welcome_text|last_viewed_at|favorites_done_at)$/.test(name))) {
+            return [401, { code: '42501', message: 'permission denied for table albums' }];
+        }
 
         if (method === 'POST') {
             const added = [];

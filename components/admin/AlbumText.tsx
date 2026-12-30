@@ -2,14 +2,15 @@
 
 import { useId, useState } from 'react';
 
-interface WelcomeTextProps {
-    text: string; // Leeg = de klant ziet geen welkomsttekst
+interface AlbumTextProps {
+    label: string;
+    text: string; // Leeg = er staat geen tekst
     disabled?: boolean;
     onSave: (text: string) => Promise<void>;
 }
 
-// Tekst die de klant onder de titel van een privéalbum ziet
-export default function WelcomeText({ text, disabled, onSave }: WelcomeTextProps) {
+// Tekst onder de titel van een album
+export default function AlbumText({ label, text, disabled, onSave }: AlbumTextProps) {
     const id = useId();
     const [value, setValue] = useState(text);
 
@@ -28,7 +29,7 @@ export default function WelcomeText({ text, disabled, onSave }: WelcomeTextProps
     return (
         <form onSubmit={handleSubmit} className="space-y-2">
             <label htmlFor={id} className="block text-sm text-neutral-400">
-                Welkomsttekst voor de klant (mag leeg blijven)
+                {label}
             </label>
             <textarea
                 id={id}

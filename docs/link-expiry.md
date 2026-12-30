@@ -1,11 +1,11 @@
 # Expiry date for a client link
 
-A private album can have a last day for its client link. After that day the link stops
+An album can have a last day for its client link. After that day the link stops
 working. Without a date, the link never expires.
 
 ## Using it
 
-In the admin area, on the page of a private album:
+In the admin area, on the page of an album:
 
 - Pick a last day, or use **30, 60 or 90 dagen** to fill in a date counted from today.
   These buttons only fill in the field.
@@ -24,8 +24,8 @@ remove the date. The same client link then works again.
   favourites. The client sees the normal "not found" page.
 - The owner still sees and manages the album in the admin area. The client link itself
   is refused for the owner too.
-- Public albums ignore the date. Making an album private again removes an old date, because it then gets a new
-  client link.
+- A public album stays visible, but without downloads, favourites and personal message.
+- Making a new client link removes the date.
 
 ## Limits
 

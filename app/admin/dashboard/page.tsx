@@ -61,7 +61,7 @@ const generateSlug = (text: string) =>
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/(^-|-$)+/g, '');
 
-// Wat de klant met een privéalbum deed
+// Wat de klant met de klantenlink deed
 function clientStatus(album: Album) {
     if (album.favorites_done_at) return `Klaar met kiezen op ${formatMoment(album.favorites_done_at)}`;
     if (album.last_viewed_at) return `Bekeken op ${formatMoment(album.last_viewed_at)}`;
@@ -212,10 +212,10 @@ export default function AdminDashboard() {
                                                 {album.is_public ? 'Openbaar' : 'Privé'} · {count}{' '}
                                                 {count === 1 ? 'foto' : "foto's"}
                                             </p>
-                                            {!album.is_public && (
+                                            {(!album.is_public || album.last_viewed_at) && (
                                                 <p className="text-sm text-neutral-400">{clientStatus(album)}</p>
                                             )}
-                                            {!album.is_public && album.link_expired && (
+                                            {album.link_expired && (
                                                 <p className="text-sm text-amber-300">Klantenlink verlopen</p>
                                             )}
                                         </div>

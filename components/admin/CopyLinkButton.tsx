@@ -16,7 +16,7 @@ interface Result {
 
 const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
 
-// Kopieert de volledige link waarmee een klant een privéalbum opent
+// Kopieert de volledige link waarmee een klant een album opent
 export default function CopyLinkButton({
     slug,
     accessKey,

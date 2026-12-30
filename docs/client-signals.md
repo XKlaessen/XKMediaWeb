@@ -1,18 +1,20 @@
-# Welcome text, last viewed and "done choosing"
+# Texts above an album, last viewed and "done choosing"
 
-Three functions for private albums. Public albums do not have them.
+For private albums, and for public albums opened with the client link.
 
 ## For the owner
 
-Open a private album in the dashboard.
+Open an album in the dashboard.
 
-- **Welkomsttekst**: up to 2000 characters of plain text. Line breaks are kept. It appears under the album title on the
-  client's page. Save an empty field to remove it.
+- **Persoonlijk bericht**: only visible with the client link, for example to thank the client.
+- **Inleiding voor iedereen**: only for public albums, visible to every visitor. With the client link, the personal
+  message comes first and the introduction below it.
+- Both texts: up to 2000 characters of plain text. Line breaks are kept. Save an empty field to remove one.
 - **Laatst bekeken**: when the album was last opened with the client link, or that it has not been opened yet.
 - **Klaar met kiezen**: under **Favorieten van de klant**, when the client last said they were done.
 
-Times are in Belgian time. Reload the page to see new activity. When a public album is made private it gets a new link,
-and both times start empty again.
+Times are in Belgian time. Reload the page to see new activity. After making a new client link,
+both times start empty again.
 
 ## For the client
 
@@ -37,15 +39,15 @@ The columns and database functions come from `supabase/migrations/20261228181037
 
 | File | Holds |
 | --- | --- |
-| `app/albums/[slug]/page.tsx` | Shows the welcome text and places the client components |
+| `app/albums/[slug]/page.tsx` | Shows the texts and places the client components |
 | `components/FinishFavorites.tsx` | The explanation, button and messages: markup to restyle |
 | `lib/favorite-saves.ts` | Lets the button wait for favourites that are still being saved |
 | `app/albums/[slug]/finish/route.ts` | Checks the request, saves the signal and sends the email |
 | `lib/email.ts` | The text of the email |
 | `components/RecordView.tsx` | Records a visit; shows nothing |
-| `components/admin/WelcomeText.tsx` | The form in the dashboard: markup to restyle |
+| `components/admin/AlbumText.tsx` | The form in the dashboard: markup to restyle |
 | `components/admin/FavoriteList.tsx` | Shows when the client was done |
-| `app/admin/albums/[id]/page.tsx` | Shows the last visit and saves the welcome text |
+| `app/admin/albums/[id]/page.tsx` | Shows the last visit and saves the texts |
 | `lib/moment.ts` | Date and time format |
 
 When restyling, keep the `role="status"` elements and the label of the text field.
@@ -57,4 +59,3 @@ When restyling, keep the `role="status"` elements and the label of the text fiel
   count either, but opening the link in a browser where you are not signed in does.
 - If the client presses the button again within 10 minutes, the time stays the same and no second email is sent.
 - If the client changes favourites after pressing the button, the list in the dashboard changes but there is no new signal.
-- Making an album public clears its welcome text and both times, because anyone can read the details of a public album.

@@ -28,7 +28,7 @@ function describe(expiresAt: string | null, now: number) {
         : `De klantenlink werkt tot en met ${date}.`;
 }
 
-// Stelt in tot en met welke dag de klantenlink van een privéalbum werkt
+// Stelt in tot en met welke dag de klantenlink van een album werkt
 export default function ExpirySetting({ expiresAt, disabled, onSave }: ExpirySettingProps) {
     const id = useId();
     const minute = useSyncExternalStore(subscribeToClock, currentMinute, unknownMinute);

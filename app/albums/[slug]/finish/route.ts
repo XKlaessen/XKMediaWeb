@@ -1,6 +1,7 @@
 // De klant geeft door klaar te zijn met kiezen. De sleutel zit in de aanvraag zelf en niet in het adres,
 // zodat hij niet in logboeken belandt.
 import type { NextRequest } from 'next/server';
+import { clientAlbum } from '@/lib/client-album';
 import { canSendEmail, sendFavoritesNotice } from '@/lib/email';
 import { sameOrigin } from '@/lib/same-origin';
 import { supabaseForAlbumKey } from '@/lib/supabase';
@@ -25,21 +26,18 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
     if (typeof body?.key !== 'string') return refuse('ongeldige aanvraag', 400);
 
-    // De databaseregels geven alleen het privéalbum van deze sleutel terug. Vinden we het met de slug
-    // uit het adres, dan horen sleutel en album dus bij elkaar.
+    // De sleutel moet horen bij het album uit het adres
     const { slug } = await params;
     const supabase = supabaseForAlbumKey(body.key);
-    const { data: album, error: albumError } = await supabase
-        .from('albums')
-        .select('title, favorites_enabled')
-        .eq('slug', slug)
-        .eq('is_public', false)
-        .maybeSingle();
+    const [{ data: album, error: albumError }, client] = await Promise.all([
+        supabase.from('albums').select('id, title').eq('slug', slug).maybeSingle(),
+        clientAlbum(supabase),
+    ]);
     if (albumError) {
         console.error(`Klaar met kiezen: album niet opgehaald (${albumError.code})`);
         return refuse('niet gelukt', 502);
     }
-    if (!album?.favorites_enabled) return refuse('niet gevonden', 404);
+    if (!album || client?.id !== album.id || !client?.favorites_enabled) return refuse('niet gevonden', 404);
 
     const { data: result, error } = await supabase.rpc('finish_favorites');
     if (error) {
