@@ -43,6 +43,7 @@ const SERVICES = [
     ['Portretshoot', 'vanaf € 000', 'Voorbeeldtekst. Vertel hier hoelang een shoot duurt, waar hij plaatsvindt en hoeveel foto\'s de klant krijgt.'],
     ['Huwelijk', 'prijs op aanvraag', 'Voorbeeldtekst. Leg hier uit welke momenten van de dag je vastlegt en wanneer de foto\'s klaar zijn.'],
     ['Bedrijfsfoto\'s', '', 'Voorbeeldtekst zonder prijs.'],
+    ['Video als extra', '', 'Voorbeeldtekst. Een extra bij een pakket.', true],
 ];
 
 // Vaste id's, zodat links na een herstart blijven werken
@@ -169,8 +170,8 @@ export async function createContent() {
     REVIEWS.forEach(([author, detail, body], i) =>
         tables.reviews.push({ id: uuid(`review ${author}`), author, detail, body, position: i + 1, created_at: at(now) }),
     );
-    SERVICES.forEach(([title, price, body], i) =>
-        tables.services.push({ id: uuid(`dienst ${title}`), title, price, body, position: i + 1, created_at: at(now) }),
+    SERVICES.forEach(([title, price, body, is_extra = false], i) =>
+        tables.services.push({ id: uuid(`dienst ${title}`), title, price, body, is_extra, position: i + 1, created_at: at(now) }),
     );
     return { tables, pictureByKey };
 }

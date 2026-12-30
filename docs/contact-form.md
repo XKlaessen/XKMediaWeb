@@ -8,7 +8,8 @@ The form on `/contact` works in one of two ways. The server checks the settings 
   in the form and the visitor is pointed to the address below it.
 
 Visitors can also choose a service and fill in a date and place. These are optional and appear above the message in the
-email. The choices are the services from the dashboard. The button on each service opens the form with that one chosen.
+email. The choices are the services from the dashboard. Services marked
+as an extra appear only after choosing a package; the server ignores an extra without one. The button on each service opens the form with that one chosen.
 
 ## Setup
 

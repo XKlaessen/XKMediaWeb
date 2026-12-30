@@ -8,6 +8,7 @@ In the dashboard, open **Diensten** or **Reviews**. Both pages work the same way
 
 - Add an item under "Nieuwe dienst" or "Nieuwe review".
 - Change the fields of an existing item and click "Opslaan". Each item is saved separately.
+- For a service, tick "Dit is een extra bij een pakket" for something that is only sold with a package, such as video.
 - "Verwijderen" asks for confirmation first. A deleted item cannot be restored.
 - "Volgorde wijzigen" appears from two items on and works as described in [photo-order.md](photo-order.md).
   A new item comes first until an order is saved.
@@ -23,6 +24,7 @@ not check this.
 
 - `/diensten` lists the services. The price is free text and optional.
 - The "Diensten" link is in the menu only when there is at least one service. Without services, `/diensten` gives a 404.
+- An extra has no button of its own on `/diensten`. In the contact form it appears once a package is chosen.
 - Reviews appear below the albums on the homepage. Without reviews the whole section, heading included, is gone.
 - Line breaks in the description and the review are kept. Other formatting is not supported.
 

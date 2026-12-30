@@ -1,6 +1,7 @@
 // De niet-verplichte velden van het contactformulier, met de langste toegelaten waarde
 export const CONTACT_DETAILS = {
     service: { label: 'Pakket', maxLength: 200 },
+    extras: { label: 'Extra', maxLength: 1000 },
     date: { label: 'Datum', maxLength: 10 }, // jjjj-mm-dd, zoals een datumveld het geeft
     place: { label: 'Plaats', maxLength: 150 },
 } as const;
@@ -11,12 +12,13 @@ const KEYS = Object.keys(CONTACT_DETAILS) as (keyof ContactDetails)[];
 
 // Leest de velden uit een aanvraag. Een ontbrekend veld is leeg; null als er iets niet klopt.
 export function readDetails(body: Record<string, unknown>): ContactDetails | null {
-    const details = { service: '', date: '', place: '' };
+    const details = { service: '', extras: '', date: '', place: '' };
     for (const key of KEYS) {
         const value = body[key] ?? '';
         if (typeof value !== 'string' || value.length > CONTACT_DETAILS[key].maxLength) return null;
         details[key] = value.replace(/\s+/g, ' ').trim();
     }
+    if (!details.service) details.extras = ''; // Een extra kan alleen bij een pakket
     return details.date && !/^\d{4}-\d{2}-\d{2}$/.test(details.date) ? null : details;
 }
 

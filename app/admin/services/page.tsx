@@ -13,6 +13,7 @@ export default function AdminServicesPage() {
                 { name: 'title', label: 'Titel', maxLength: 100, required: true },
                 { name: 'price', label: 'Prijs (mag leeg blijven)', maxLength: 100 },
                 { name: 'body', label: 'Beschrijving', maxLength: 2000, required: true, multiline: true },
+                { name: 'is_extra', label: 'Dit is een extra bij een pakket (in het contactformulier pas te kiezen na een pakket)', checkbox: true },
             ]}
         >
             <SiteTextSection groupId="services" />

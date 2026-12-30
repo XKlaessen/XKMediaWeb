@@ -23,21 +23,24 @@ interface ContactFormProps {
     email: string;
     canSend: boolean;
     privacyLink: boolean; // Pas als de privacypagina af is
-    services: string[]; // Om uit te kiezen; zonder diensten valt dat veld weg
-    chosenService?: string; // Via de knop bij een dienst
+    packages: string[]; // Om uit te kiezen; zonder pakketten valt dat veld weg
+    extras: string[]; // Alleen te kiezen bij een pakket
+    chosenPackage?: string; // Via de knop bij een pakket
 }
 
 // Met canSend verstuurt de website het bericht zelf. Zonder die instelling opent het
 // formulier het e-mailprogramma van de bezoeker, die het bericht dan zelf verstuurt.
-export default function ContactForm({ email, canSend, privacyLink, services, chosenService = '' }: ContactFormProps) {
+export default function ContactForm({ email, canSend, privacyLink, packages, extras, chosenPackage = '' }: ContactFormProps) {
     const [name, setName] = useState('');
     const [sender, setSender] = useState('');
     const [message, setMessage] = useState('');
-    const [details, setDetails] = useState<ContactDetails>({ service: chosenService, date: '', place: '' });
+    const [details, setDetails] = useState<ContactDetails>({ service: chosenPackage, extras: '', date: '', place: '' });
+    const [chosenExtras, setChosenExtras] = useState<string[]>([]);
     const [website, setWebsite] = useState('');
     const [status, setStatus] = useState<Status>('idle');
     const openedAt = useRef(0);
     const sending = status === 'sending';
+    const allDetails = { ...details, extras: details.service ? chosenExtras.join(', ') : '' };
 
     useEffect(() => {
         openedAt.current = performance.now();
@@ -45,7 +48,7 @@ export default function ContactForm({ email, canSend, privacyLink, services, cho
 
     const openMailProgram = () => {
         const subject = encodeURIComponent(`Bericht via de website van ${name.trim()}`);
-        const body = encodeURIComponent(`${withDetails(message.trim(), details)}\n\n${name.trim()}`.replace(/\r?\n/g, '\r\n'));
+        const body = encodeURIComponent(`${withDetails(message.trim(), allDetails)}\n\n${name.trim()}`.replace(/\r?\n/g, '\r\n'));
         window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
         setStatus('opened');
     };
@@ -57,7 +60,7 @@ export default function ContactForm({ email, canSend, privacyLink, services, cho
             const response = await fetch('/contact/send', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ name, email: sender, message, ...details, website, elapsed }),
+                body: JSON.stringify({ name, email: sender, message, ...allDetails, website, elapsed }),
             });
             if (response.ok) setMessage('');
             if (response.ok) setStatus('sent');
@@ -105,7 +108,7 @@ export default function ContactForm({ email, canSend, privacyLink, services, cho
                     />
                 </div>
             )}
-            {services.length > 0 && (
+            {packages.length > 0 && (
                 <div>
                     <label htmlFor="service" className="block text-sm text-neutral-300 mb-2">Pakket (niet verplicht)</label>
                     <select
@@ -115,11 +118,31 @@ export default function ContactForm({ email, canSend, privacyLink, services, cho
                         className={inputClass}
                     >
                         <option value="">Weet ik nog niet</option>
-                        {services.map((title) => (
+                        {packages.map((title) => (
                             <option key={title}>{title}</option>
                         ))}
                     </select>
                 </div>
+            )}
+            {details.service && extras.length > 0 && (
+                <fieldset>
+                    <legend className="text-sm text-neutral-300 mb-1">Extra bij je pakket (niet verplicht)</legend>
+                    {extras.map((title) => (
+                        <label key={title} className="flex items-center gap-3 py-2 text-white">
+                            <input
+                                type="checkbox"
+                                checked={chosenExtras.includes(title)}
+                                onChange={(e) =>
+                                    setChosenExtras(
+                                        e.target.checked ? [...chosenExtras, title] : chosenExtras.filter((other) => other !== title),
+                                    )
+                                }
+                                className="w-5 h-5 shrink-0 scheme-dark"
+                            />
+                            <span className="min-w-0 break-words">{title}</span>
+                        </label>
+                    ))}
+                </fieldset>
             )}
             <div className="grid gap-4 sm:grid-cols-2">
                 <div className="min-w-0">

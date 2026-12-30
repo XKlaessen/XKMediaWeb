@@ -9,9 +9,10 @@ import { supabase } from '@/lib/supabase-browser';
 interface Field {
     name: string; // kolom in de tabel
     label: string;
-    maxLength: number; // gelijk aan de grens in de database
+    maxLength?: number; // gelijk aan de grens in de database
     required?: boolean;
     multiline?: boolean;
+    checkbox?: boolean; // ja of nee in plaats van tekst
 }
 
 interface TextListManagerProps {
@@ -24,7 +25,7 @@ interface TextListManagerProps {
     fields: Field[]; // het eerste veld is de naam van het item in de volgorde
 }
 
-type Values = Record<string, string>;
+type Values = Record<string, string | boolean>;
 
 interface Item {
     id: string;
@@ -67,11 +68,16 @@ function ItemForm({
     children?: React.ReactNode;
 }) {
     const id = useId();
-    const empty = Object.fromEntries(fields.map((field) => [field.name, '']));
+    const empty = Object.fromEntries(fields.map((field) => [field.name, field.checkbox ? false : '']));
     const saved = initial ?? empty;
     const [values, setValues] = useState(saved);
 
-    const trimmed = Object.fromEntries(fields.map((field) => [field.name, values[field.name].trim()]));
+    const trimmed: Values = Object.fromEntries(
+        fields.map(({ name }) => {
+            const value = values[name];
+            return [name, typeof value === 'string' ? value.trim() : value];
+        }),
+    );
     const unchanged = fields.every((field) => trimmed[field.name] === saved[field.name]);
     const incomplete = fields.some((field) => field.required && !trimmed[field.name]);
 
@@ -83,11 +89,27 @@ function ItemForm({
     return (
         <form aria-label={name} onSubmit={handleSubmit} className="space-y-3">
             {fields.map((field) => {
+                if (field.checkbox) {
+                    return (
+                        <label key={field.name} className="flex items-center gap-3 text-sm text-neutral-300">
+                            <input
+                                type="checkbox"
+                                checked={values[field.name] === true}
+                                onChange={(e) => {
+                                    const { checked } = e.target;
+                                    setValues((current) => ({ ...current, [field.name]: checked }));
+                                }}
+                                className="w-4 h-4"
+                            />
+                            {field.label}
+                        </label>
+                    );
+                }
                 const props = {
                     id: `${id}-${field.name}`,
                     maxLength: field.maxLength,
                     required: field.required,
-                    value: values[field.name],
+                    value: String(values[field.name]),
                     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
                         const { value } = e.target;
                         setValues((current) => ({ ...current, [field.name]: value }));
@@ -125,7 +147,7 @@ export default function TextListManager({ table, title, intro, singular, plural,
     const [message, setMessage] = useState('');
 
     const capitalized = singular[0].toUpperCase() + singular.slice(1);
-    const nameOf = (item: Item) => item.values[fields[0].name];
+    const nameOf = (item: Item) => String(item.values[fields[0].name]);
 
     useEffect(() => {
         let active = true;

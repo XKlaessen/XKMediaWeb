@@ -21,20 +21,21 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 // De diensten om uit te kiezen. Lukt dat niet, dan werkt het formulier zonder die keuze.
-async function serviceTitles(): Promise<string[]> {
+async function loadServices() {
     const { data, error } = await supabase
         .from('services')
-        .select('title')
+        .select('title, is_extra')
         .order('position', { ascending: true, nullsFirst: true })
         .order('created_at', { ascending: false });
     if (error) console.error('Fout bij ophalen diensten voor contact:', error.message);
-    return data?.map(({ title }) => title) ?? [];
+    const titles = (extra: boolean) => data?.filter(({ is_extra }) => is_extra === extra).map(({ title }): string => title) ?? [];
+    return { packages: titles(false), extras: titles(true) };
 }
 
 export default async function ContactPage({ searchParams }: PageProps<'/contact'>) {
     // Per bezoek bekijken of e-mail is ingesteld, niet eenmalig tijdens het bouwen
     await connection();
-    const [texts, services, { pakket }] = await Promise.all([siteTexts(), serviceTitles(), searchParams]);
+    const [texts, { packages, extras }, { pakket }] = await Promise.all([siteTexts(), loadServices(), searchParams]);
     const instagram = instagramProfile(texts.instagram);
 
     return (
@@ -51,9 +52,10 @@ export default async function ContactPage({ searchParams }: PageProps<'/contact'
                     email={CONTACT_EMAIL}
                     canSend={canSendEmail()}
                     privacyLink={showPrivacyLink(texts)}
-                    services={services}
-                    // Alleen een dienst die bestaat, zodat een link geen eigen tekst in het formulier kan zetten
-                    chosenService={services.find((title) => title === pakket)}
+                    packages={packages}
+                    extras={extras}
+                    // Alleen een pakket dat bestaat, zodat een link geen eigen tekst in het formulier kan zetten
+                    chosenPackage={packages.find((title) => title === pakket)}
                 />
 
                 <p className="mt-6 text-sm text-neutral-400">

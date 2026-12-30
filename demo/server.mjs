@@ -14,7 +14,7 @@ const DEFAULTS = {
     portfolio_texts: () => ({ id: randomUUID(), title: '', position: null }),
     about_photos: () => ({ id: randomUUID(), position: null, description: '', file_number: null }),
     site_texts: () => ({}),
-    services: () => ({ id: randomUUID(), price: '', position: null }),
+    services: () => ({ id: randomUUID(), price: '', is_extra: false, position: null }),
     reviews: () => ({ id: randomUUID(), detail: '', position: null }),
     photo_favorites: () => ({}),
 };

@@ -29,7 +29,7 @@ export default async function ServicesPage() {
 
     const { data: services, error } = await supabase
         .from('services')
-        .select('id, title, body, price')
+        .select('id, title, body, price, is_extra')
         .order('position', { ascending: true, nullsFirst: true })
         .order('created_at', { ascending: false });
 
@@ -54,20 +54,23 @@ export default async function ServicesPage() {
                 {services ? (
                     <div className="grid gap-6 md:grid-cols-6">
                         {services.map((service, index) => (
-                            <section key={service.id} className={`${cardWidth(index, services.length)} frame frame-hover group relative flex flex-col min-w-0 rounded-xl bg-neutral-900 border border-neutral-800 p-8 break-words`}>
+                            <section key={service.id} className={`${cardWidth(index, services.length)} ${service.is_extra ? '' : 'frame frame-hover group'} relative flex flex-col min-w-0 rounded-xl bg-neutral-900 border border-neutral-800 p-8 break-words`}>
                                 <h2 className="text-xl text-white">{service.title}</h2>
                                 {service.price && <p className="title-font mt-3 text-3xl">{service.price}</p>}
                                 <p className="mt-5 text-neutral-200 leading-relaxed whitespace-pre-line">{service.body}</p>
-                                <div className="mt-auto pt-8">
-                                    {/* De link vult het hele vak, zodat je overal kunt klikken */}
-                                    <Link
-                                        href={`/contact?${new URLSearchParams({ pakket: service.title })}`}
-                                        aria-label={`${texts.button_service}: ${service.title}`}
-                                        className="btn px-5 py-3 after:absolute after:inset-0"
-                                    >
-                                        {texts.button_service}
-                                    </Link>
-                                </div>
+                                {/* Een extra kies je in het formulier, bij een pakket */}
+                                {!service.is_extra && (
+                                    <div className="mt-auto pt-8">
+                                        {/* De link vult het hele vak, zodat je overal kunt klikken */}
+                                        <Link
+                                            href={`/contact?${new URLSearchParams({ pakket: service.title })}`}
+                                            aria-label={`${texts.button_service}: ${service.title}`}
+                                            className="btn px-5 py-3 after:absolute after:inset-0"
+                                        >
+                                            {texts.button_service}
+                                        </Link>
+                                    </div>
+                                )}
                             </section>
                         ))}
                     </div>
