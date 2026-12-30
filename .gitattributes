@@ -1,0 +1,2 @@
+# Niet omzetten naar Windows-regeleinden: dat beschadigt een pdf
+*.pdf binary
